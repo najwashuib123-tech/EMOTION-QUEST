@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EMOTION QUEST — MISSION SOSIOEMOSI</title>
+
+  <!-- Google Fonts: Fredoka, Nunito, Quicksand, Baloo 2 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- MediaPipe Hands & Camera Utils CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --pastel-yellow: #FFF6CC;
+      --sky-blue: #CBEBFF;
+      --soft-pink: #FFD6E8;
+      --lavender: #E5D9FF;
+      --mint-green: #CCF7E3;
+      --peach: #FFE2CC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Nunito', 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #CBEBFF 0%, #E5D9FF 35%, #FFD6E8 70%, #FFF6CC 100%);
+      color: #2D3142;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Baloo 2', 'Fredoka', cursive, sans-serif;
+    }
+
+    .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Pastel Dream World Floating Clouds & Ambient Shapes */
+    .dream-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 9999px;
+      filter: blur(2px);
+      box-shadow: 0 12px 30px rgba(255, 255, 255, 0.5);
+      animation: floatCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+    }
+    .cloud::before {
+      width: 55%;
+      height: 140%;
+      top: -55%;
+      left: 15%;
+    }
+    .cloud::after {
+      width: 42%;
+      height: 115%;
+      top: -40%;
+      right: 16%;
+    }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-25vw); }
+      100% { transform: translateX(125vw); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    @keyframes bounceHappy {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-16px) scale(0.95, 1.07); }
+      60% { transform: translateY(0) scale(1.06, 0.94); }
+    }
+
+    @keyframes swaySad {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(5px) rotate(2deg); }
+    }
+
+    @keyframes shiverScared {
+      0%, 100% { transform: translateX(0) scale(0.98); }
+      25% { transform: translateX(-4px) scale(0.97); }
+      75% { transform: translateX(4px) scale(0.97); }
+    }
+
+    @keyframes stompAngry {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-6px) scale(1.04); }
+      50% { transform: translateY(2px) scale(1.06, 0.94); }
+    }
+
+    @keyframes popSurprised {
+      0%, 100% { transform: scale(1) translateY(0); }
+      40% { transform: scale(1.1) translateY(-12px); }
+      70% { transform: scale(0.96) translateY(2px); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+      70% { transform: scale(1.25) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7), 0 12px 24px rgba(0,0,0,0.12); }
+      50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0), 0 16px 32px rgba(0,0,0,0.18); }
+    }
+
+    .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
+    .anim-happy { animation: bounceHappy 1.4s ease-in-out infinite; }
+    .anim-sad { animation: swaySad 3.2s ease-in-out infinite; }
+    .anim-scared { animation: shiverScared 0.45s ease-in-out infinite; }
+    .anim-angry { animation: stompAngry 1.1s ease-in-out infinite; }
+    .anim-surprised { animation: popSurprised 1.8s ease-in-out infinite; }
+    .anim-wrong-soft { animation: gentleShake 0.45s ease-in-out; }
+    .anim-star-pop { animation: starPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Soft Glassmorphism Cards */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 14px 35px rgba(74, 85, 104, 0.12), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-card-soft {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+    }
+
+    /* 3D Toy-like Buttons */
+    .btn-3d {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16), 0 10px 20px rgba(0, 0, 0, 0.12);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.03);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16), 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Answer Card AR Targeting State */
+    .answer-card {
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .answer-card.targeted {
+      transform: scale(1.05) translateY(-4px);
+      border-color: #F59E0B !important;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+      box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.45), 0 18px 30px rgba(245, 158, 11, 0.28) !important;
+      z-index: 20;
+    }
+    .answer-card.correct-glow {
+      border-color: #10B981 !important;
+      background: linear-gradient(135deg, #ECFDF5 0%, #A7F3D0 100%) !important;
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.45), 0 20px 35px rgba(16, 185, 129, 0.35) !important;
+      transform: scale(1.06);
+    }
+    .answer-card.wrong-dim {
+      border-color: #FDA4AF !important;
+      background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%) !important;
+      opacity: 0.78;
+    }
+
+    /* AR Overlay Canvas */
+    #ar-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* Custom Scrollbar for Learning Summary */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.45);
+      border-radius: 999px;
+    }
+    body.face-stage #webcam-pip-box { display: none !important; }
+    .luna-wave { animation: lunaWave 1s ease-in-out infinite; transform-origin: 70% 80%; }
+    @keyframes lunaWave { 50% { transform: rotate(22deg); } }
+    .guide-finger { display: inline-block; animation: guideMove 1.6s ease-in-out infinite; }
+    @keyframes guideMove { 0%,100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
+  </style>
+</head>
+<body class="flex flex-col justify-between overflow-x-hidden">
+
+  <!-- Hidden Video Element for MediaPipe Camera -->
+  <video id="webcam-video" class="hidden" playsinline autoplay muted></video>
+
+  <!-- Fullscreen AR Hand Skeleton & Magical Particle Canvas (100dvh, devicePixelRatio) -->
+  <canvas id="ar-canvas"></canvas>
+
+  <!-- Pastel Dream World Background -->
+  <div class="dream-bg" aria-hidden="true">
+    <!-- Rainbow Arc -->
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[120vw] max-w-[1100px] h-[340px] rounded-b-full opacity-35"
+         style="background: radial-gradient(circle at 50% 0%, transparent 48%, #FDA4AF 50%, #FDE047 56%, #86EFAC 62%, #93C5FD 68%, #C4B5FD 74%, transparent 76%);">
+    </div>
+    <!-- Floating Clouds -->
+    <div class="cloud w-36 h-12 top-[8%] left-0" style="animation-duration: 38s;"></div>
+    <div class="cloud w-48 h-14 top-[22%] left-0" style="animation-duration: 52s; animation-delay: -15s;"></div>
+    <div class="cloud w-32 h-10 top-[68%] left-0" style="animation-duration: 44s; animation-delay: -24s;"></div>
+    <div class="cloud w-44 h-12 top-[82%] left-0" style="animation-duration: 60s; animation-delay: -8s;"></div>
+  </div>
+
+  <!-- ================= TOP HUD BAR ================= -->
+  <header id="top-hud" class="relative z-30 w-full px-3 sm:px-6 pt-2.5 pb-1.5 flex flex-wrap items-center justify-between gap-2 hidden">
+    <!-- Brand & Stage Pill -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button onclick="openStageModal()" class="glass-panel px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2 hover:scale-105 transition cursor-pointer" title="Pilih Stage">
+        <span class="text-xl sm:text-2xl">🌈</span>
+        <div class="text-left leading-tight">
+          <div class="font-title font-extrabold text-sm sm:text-base text-indigo-700 tracking-wide">EMOTION QUEST</div>
+          <div id="hud-stage-badge" class="text-[11px] sm:text-xs font-extrabold text-pink-600 uppercase">STAGE 1 • EASY</div>
+        </div>
+      </button>
+
+      <!-- Stage Progress Circles (01 / 05) -->
+      <div class="glass-panel px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2">
+        <div class="flex items-center gap-1.5" id="hud-progress-dots">
+          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-indigo-200 border-2 border-indigo-400"></span>
+          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-indigo-200 border-2 border-indigo-400"></span>
+          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-indigo-200 border-2 border-indigo-400"></span>
+          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-indigo-200 border-2 border-indigo-400"></span>
+          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-indigo-200 border-2 border-indigo-400"></span>
+        </div>
+        <span id="hud-progress-text" class="font-fredoka font-bold text-xs sm:text-sm text-indigo-800 ml-1">01 / 05</span>
+      </div>
+    </div>
+
+    <!-- Score, Stars, Camera & Audio Controls -->
+    <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+      <!-- Total Score -->
+      <div class="glass-panel px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2">
+        <span class="text-lg sm:text-xl">🏆</span>
+        <div class="leading-none">
+          <div class="text-[10px] font-extrabold text-slate-500 uppercase">TOTAL SCORE</div>
+          <div id="hud-score" class="font-fredoka font-bold text-base sm:text-xl text-amber-600">0000</div>
+        </div>
+      </div>
+
+      <!-- Star Collection -->
+      <div class="glass-panel px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-1.5">
+        <span class="text-lg sm:text-xl">⭐</span>
+        <span id="hud-stars" class="font-fredoka font-bold text-sm sm:text-lg text-amber-600">0 / 15</span>
+      </div>
+
+      <!-- Camera PiP / Mode Toggle -->
+      <button id="btn-cam-toggle" onclick="toggleCameraMode()" class="glass-panel p-2 sm:px-3 sm:py-2 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-700 hover:scale-105 transition cursor-pointer" title="Tukar Mod Kamera / Tetikus">
+        <span id="cam-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="cam-mode-label" class="hidden md:inline">Mod Tetikus</span>
+        <span class="text-base">📷</span>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- Mini AR Webcam Preview Widget (Top-Right Floating when Camera Active) -->
+  <div id="webcam-pip-box" class="fixed top-16 right-3 sm:right-6 z-30 w-28 h-20 sm:w-36 sm:h-28 rounded-2xl overflow-hidden border-4 border-white shadow-xl bg-slate-900 hidden">
+    <canvas id="pip-canvas" class="w-full h-full object-cover"></canvas>
+    <div class="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between text-[10px] font-bold text-white bg-black/45 px-1.5 py-0.5 rounded-lg">
+      <span>✋ AR AKTIF</span>
+      <span id="pip-hand-badge" class="text-amber-300">CARI TANGAN</span>
+    </div>
+  </div>
+
+  <!-- ================= MAIN GAME ARENA ================= -->
+  <main id="game-arena" class="relative z-20 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-1 sm:py-2 flex flex-col justify-center items-center hidden">
+    <!-- Question Card Container -->
+    <div class="glass-panel w-full rounded-[2rem] p-3.5 sm:p-6 flex flex-col items-center gap-3 sm:gap-4 transition-all">
+      
+      <!-- Top Tag & Learning Objective Hint -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <span id="stage-level-pill" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 border border-indigo-200">
+          STAGE 1 — EASY • KENALI EMOSI
+        </span>
+        <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-pink-100 text-pink-700 border border-pink-200 flex items-center gap-1.5">
+          <span>💬</span> Baca Petunjuk AI LUNA di Bawah
+        </span>
+      </div>
+
+      <!-- Question Text -->
+      <h2 id="question-text" class="font-title font-extrabold text-xl sm:text-2xl md:text-3xl text-center text-slate-800 leading-snug max-w-4xl">
+        Apakah emosi yang ditunjukkan oleh wajah ini?
+      </h2>
+
+      <!-- Visual Display Area: Character 3D SVG OR Situation Illustration -->
+      <div id="visual-stage-area" class="w-full flex flex-col md:flex-row items-center justify-center gap-4 my-1">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Feedback Banner (Appears on Answer) -->
+      <div id="feedback-banner" class="w-full max-w-3xl rounded-2xl px-4 py-2.5 text-center font-bold text-sm sm:text-base hidden transition-all">
+      </div>
+
+      <!-- Answer Options Grid -->
+      <div id="answers-grid" class="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 mt-1">
+        <!-- Answer cards injected dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= AI LUNA BOTTOM GUIDE BAR ================= -->
+  <footer id="ai-luna-bar" class="relative z-30 w-full max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 pt-1 hidden">
+    <div class="glass-panel rounded-3xl px-3.5 py-2 sm:px-5 sm:py-2.5 flex items-center gap-3 sm:gap-4 border-purple-200">
+      <!-- AI Luna Cute Animated Avatar -->
+      <div class="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-purple-400 via-pink-400 to-amber-300 p-1 shadow-md anim-float">
+        <div class="w-full h-full bg-white rounded-xl flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 100 100" class="w-12 h-12 sm:w-14 sm:h-14">
+            <!-- Antenna -->
+            <line x1="50" y1="16" x2="50" y2="5" stroke="#A855F7" stroke-width="4" stroke-linecap="round" />
+            <circle cx="50" cy="5" r="5" fill="#FACC15" />
+            <!-- Ears -->
+            <circle cx="16" cy="52" r="9" fill="#C084FC" />
+            <circle cx="84" cy="52" r="9" fill="#C084FC" />
+            <!-- Head -->
+            <rect x="20" y="18" width="60" height="62" rx="26" fill="#F3E8FF" stroke="#A855F7" stroke-width="4" />
+            <!-- Visor Face -->
+            <rect x="27" y="30" width="46" height="36" rx="16" fill="#1E1B4B" />
+            <!-- Happy Glowing Eyes -->
+            <circle cx="40" cy="46" r="5.5" fill="#38BDF8" />
+            <circle cx="42" cy="44" r="2" fill="#FFFFFF" />
+            <circle cx="60" cy="46" r="5.5" fill="#38BDF8" />
+            <circle cx="62" cy="44" r="2" fill="#FFFFFF" />
+            <!-- Rosy Cheeks -->
+            <ellipse cx="34" cy="54" rx="4" ry="2.5" fill="#F472B6" opacity="0.8" />
+            <ellipse cx="66" cy="54" rx="4" ry="2.5" fill="#F472B6" opacity="0.8" />
+            <!-- Cute Animated Mouth (Synchronized with AI Luna Speech) -->
+            <path id="luna-mouth-idle" d="M 44 55 Q 50 62 56 55" stroke="#FACC15" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <ellipse id="luna-mouth-talk" cx="50" cy="56" rx="5.5" ry="4" fill="#FACC15" class="hidden" />
+          </svg>
+        </div>
+        <span class="absolute -bottom-1 -right-1 bg-purple-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow">LUNA</span>
+        <span id="luna-fx" class="absolute -top-2 -left-2 text-2xl luna-wave">👋</span>
+      </div>
+
+      <!-- Speech Bubble (Text & Visual Feedback Only) -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-0.5">
+          <div class="flex items-center gap-2">
+            <span class="font-title font-extrabold text-xs sm:text-sm text-purple-700">AI LUNA • Pembimbing Emotion World</span>
+            <span id="luna-visual-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[11px] font-extrabold">
+              ✨ Panduan Teks
+            </span>
+          </div>
+        </div>
+        <div class="bg-white/90 rounded-2xl px-3.5 py-2 border-2 border-purple-200 shadow-inner">
+          <p id="luna-dialog-text" class="text-sm sm:text-base md:text-lg font-extrabold text-slate-800 leading-snug">
+            Hai! Selamat datang ke Emotion World!
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL 1: LOADING MODAL ================= -->
+  <div id="modal-loading" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-sky-200/95 via-purple-200/95 to-pink-200/95 backdrop-blur-md">
+    <div class="glass-panel max-w-xl w-full rounded-[2.2rem] p-6 sm:p-8 text-center flex flex-col items-center gap-5">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs sm:text-sm tracking-wider">
+        ✨ DUNIA IMAGINASI SOSIOEMOSI ✨
+      </div>
+      <h1 class="font-title font-extrabold text-2xl sm:text-4xl text-indigo-800 tracking-wide">
+        WELCOME TO EMOTION WORLD...
+      </h1>
+
+      <!-- 5 Animated Characters Preview -->
+      <div id="loading-characters" class="flex items-center justify-center gap-2 sm:gap-4 my-1"></div>
+
+      <!-- Spinning Star & Status Text -->
+      <div class="flex items-center gap-2 text-purple-700 font-bold text-base sm:text-lg">
+        <span class="inline-block text-2xl animate-spin">⭐</span>
+        <span id="loading-status-text">Menyediakan dunia emosi...</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full max-w-md bg-white/80 h-6 rounded-full p-1 border-2 border-indigo-200 shadow-inner overflow-hidden">
+        <div id="loading-bar-fill" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-indigo-500 transition-all duration-300 flex items-center justify-end pr-2" style="width: 10%;">
+        </div>
+      </div>
+      <div id="loading-percent" class="font-fredoka font-bold text-lg text-indigo-700 -mt-3">10%</div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: START MODAL ================= -->
+  <div id="modal-start" class="fixed inset-0 z-40 hidden overflow-y-auto p-3 sm:p-6 bg-indigo-950/30 backdrop-blur-sm">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="glass-panel max-w-4xl w-full rounded-[2.2rem] p-5 sm:p-8 text-center flex flex-col items-center gap-4 sm:gap-5 my-auto">
+        <!-- Title Badge -->
+        <div class="px-4 py-1 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white font-extrabold text-xs sm:text-sm tracking-widest shadow">
+          KENALI • FAHAMI • URUSKAN EMOSI
+        </div>
+
+        <div>
+          <h1 class="font-title font-extrabold text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 via-purple-600 to-pink-600 leading-tight">
+            EMOTION QUEST
+          </h1>
+          <p class="font-title font-bold text-lg sm:text-2xl text-indigo-900">MISI SOSIOEMOSI</p>
+        </div>
+
+        <p class="text-sm sm:text-base md:text-lg font-bold text-slate-700 max-w-2xl">
+          "Jom terokai dunia emosi! Kenali perasaan gembira, sedih, takut, marah dan terkejut melalui tiga cabaran yang menyeronokkan."
+        </p>
+
+        <!-- Five Emotion Characters Side-by-Side -->
+        <div id="start-characters-row" class="w-full grid grid-cols-5 gap-1.5 sm:gap-3 max-w-2xl"></div>
+
+        <!-- Game Instructions (4 Steps) -->
+        <div class="w-full max-w-3xl glass-card-soft rounded-3xl p-3.5 sm:p-4 text-left">
+          <div class="font-title font-extrabold text-sm sm:text-base text-indigo-800 mb-2 text-center uppercase tracking-wide">
+            ARAHAN PERMAINAN
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm font-bold text-slate-700">
+            <div class="bg-white/80 rounded-2xl px-3 py-2 flex items-center gap-2.5">
+              <span class="text-xl">✋</span>
+              <span>1. Stage 1: benarkan kamera dan tiru wajah karakter.</span>
+            </div>
+            <div class="bg-white/80 rounded-2xl px-3 py-2 flex items-center gap-2.5">
+              <span class="text-xl">👀</span>
+              <span>2. Perhatikan ekspresi wajah dan ilustrasi situasi.</span>
+            </div>
+            <div class="bg-white/80 rounded-2xl px-3 py-2 flex items-center gap-2.5">
+              <span class="text-xl">🎯</span>
+              <span>3. Stage 2 & 3: guna jari telunjuk untuk memilih jawapan. Kamera hanya untuk permainan; tiada gambar atau video disimpan.</span>
+            </div>
+            <div class="bg-white/80 rounded-2xl px-3 py-2 flex items-center gap-2.5">
+              <span class="text-xl">⭐</span>
+              <span>4. Kumpulkan bintang dan lengkapkan ketiga-tiga stage!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Preview Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-extrabold">
+          <span class="px-3.5 py-1.5 rounded-2xl bg-emerald-100 text-emerald-800 border-2 border-emerald-300">🌱 EASY — KENALI EMOSI</span>
+          <span class="px-3.5 py-1.5 rounded-2xl bg-sky-100 text-sky-800 border-2 border-sky-300">🌤️ MEDIUM — FAHAMI SITUASI</span>
+          <span class="px-3.5 py-1.5 rounded-2xl bg-purple-100 text-purple-800 border-2 border-purple-300">🌈 HARD — URUSKAN EMOSI</span>
+        </div>
+
+        <!-- Start Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+          <button onclick="handleStartGame(true)" class="btn-3d px-8 py-3.5 sm:px-10 sm:py-4 rounded-3xl bg-gradient-to-r from-emerald-400 via-teal-500 to-sky-500 text-white font-title font-extrabold text-xl sm:text-2xl tracking-wide cursor-pointer flex items-center gap-2.5">
+            <span>🚀</span> MULA PERMAINAN
+          </button>
+          <button onclick="openStageModal()" class="btn-3d px-5 py-3.5 rounded-3xl bg-white text-indigo-700 border-2 border-indigo-200 font-title font-bold text-base sm:text-lg cursor-pointer">
+            🗺️ PILIH STAGE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: STAGE SELECTION MODAL ================= -->
+  <div id="modal-stages" class="fixed inset-0 z-40 hidden overflow-y-auto p-3 sm:p-6 bg-indigo-950/35 backdrop-blur-sm">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="glass-panel max-w-4xl w-full rounded-[2.2rem] p-5 sm:p-8 text-center flex flex-col items-center gap-5 my-auto">
+        <div>
+          <span class="px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs uppercase">PETA PENGEMBARAAN</span>
+          <h2 class="font-title font-extrabold text-2xl sm:text-4xl text-indigo-900 mt-1">PILIH PERINGKAT MISI</h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-600">Selesaikan setiap peringkat secara berurutan untuk membuka cabaran seterusnya!</p>
+        </div>
+
+        <div id="stage-cards-container" class="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Dynamically populated stage cards -->
+        </div>
+
+        <button onclick="showStartModal()" class="btn-3d px-6 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm sm:text-base cursor-pointer">
+          ⬅️ Kembali ke Menu Utama
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 4: CAMERA ERROR / FALLBACK MODAL ================= -->
+  <div id="modal-camera-error" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="glass-panel max-w-md w-full rounded-[2rem] p-6 sm:p-7 text-center flex flex-col items-center gap-4">
+      <div class="w-16 h-16 rounded-3xl bg-amber-100 text-amber-600 flex items-center justify-center text-4xl shadow-inner">
+        📷
+      </div>
+      <h3 class="font-title font-extrabold text-xl sm:text-2xl text-slate-800">
+        AKSES KAMERA TIDAK DIBENARKAN
+      </h3>
+      <p id="camera-error-msg" class="text-sm sm:text-base font-bold text-slate-600 leading-relaxed">
+        Kamera tidak dapat digunakan. Awak boleh terus bermain menggunakan butang jawapan. Kamera hanya untuk permainan; tiada gambar atau video disimpan.
+      </p>
+      <div class="w-full flex flex-col sm:flex-row gap-3 mt-1">
+        <button onclick="retryCameraAccess()" class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-indigo-500 text-white font-title font-bold text-base cursor-pointer">
+          🔄 CUBA SEMULA
+        </button>
+        <button onclick="useMouseFallback()" class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-emerald-500 text-white font-title font-bold text-base cursor-pointer">
+          🖱️ GUNAKAN MOD TETIKUS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 5: STAGE COMPLETE MODAL ================= -->
+  <div id="modal-stage-complete" class="fixed inset-0 z-40 hidden overflow-y-auto p-4 bg-indigo-950/40 backdrop-blur-sm">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="glass-panel max-w-xl w-full rounded-[2.2rem] p-6 sm:p-8 text-center flex flex-col items-center gap-4 my-auto">
+        <span class="px-4 py-1 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs sm:text-sm tracking-wider">
+          &lt;EMOTION MASTER&gt;
+        </span>
+        <h2 id="stage-complete-title" class="font-title font-extrabold text-2xl sm:text-4xl text-emerald-600">
+          STAGE 1 COMPLETE!
+        </h2>
+        <p id="stage-complete-msg" class="text-base sm:text-lg font-bold text-slate-700">
+          "Syabas! Kamu berjaya mengenali lima jenis emosi!"
+        </p>
+
+        <!-- Celebrating Characters -->
+        <div id="stage-complete-chars" class="flex items-center justify-center gap-2 my-1"></div>
+
+        <!-- Stars Earned Row -->
+        <div id="stage-complete-stars" class="flex items-center justify-center gap-2 text-3xl sm:text-4xl my-1"></div>
+
+        <!-- Stage Stats Box -->
+        <div class="w-full grid grid-cols-2 gap-3 bg-white/80 p-4 rounded-3xl border-2 border-indigo-100">
+          <div>
+            <div class="text-xs font-extrabold text-slate-500 uppercase">SKOR STAGE</div>
+            <div id="stage-complete-score" class="font-fredoka font-bold text-2xl text-indigo-700">500</div>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-500 uppercase">JAWAPAN BETUL</div>
+            <div id="stage-complete-correct" class="font-fredoka font-bold text-2xl text-emerald-600">5 / 5</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="w-full flex flex-col sm:flex-row gap-3 mt-2">
+          <button id="btn-next-stage" onclick="proceedToNextStage()" class="btn-3d flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-title font-extrabold text-lg cursor-pointer">
+            TERUSKAN KE STAGE 2 ➡️
+          </button>
+          <button onclick="replayCurrentStage()" class="btn-3d py-3.5 px-5 rounded-2xl bg-amber-100 text-amber-800 border-2 border-amber-300 font-title font-bold text-base cursor-pointer">
+            🔁 ULANG STAGE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 6: FINAL VICTORY & LEARNING SUMMARY MODAL ================= -->
+  <div id="modal-final-victory" class="fixed inset-0 z-40 hidden overflow-y-auto p-3 sm:p-6 bg-indigo-950/45 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto glass-panel rounded-[2.2rem] p-5 sm:p-8 flex flex-col items-center gap-5 my-4">
+      
+      <!-- Victory Banner -->
+      <div class="text-center flex flex-col items-center gap-2">
+        <span class="px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-white font-extrabold text-xs sm:text-sm tracking-widest shadow">
+          &lt;EMOTION CHAMPION&gt;
+        </span>
+        <h2 class="font-title font-extrabold text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-pink-600 to-indigo-600">
+          TAHNIAH, WIRA EMOSI!
+        </h2>
+        <p class="text-base sm:text-xl font-extrabold text-slate-800">
+          🤖 LUNA: “Hebat! Awak telah berjaya menyelesaikan semua misi Emotion Quest. Sekarang awak lebih mengenali emosi dan tahu cara menguruskannya. Teruskan menjadi wira emosi!”
+        </p>
+      </div>
+
+      <!-- 5 Celebrating Characters -->
+      <div id="final-victory-chars" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4"></div>
+
+      <!-- Final Scoreboard & Medal -->
+      <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-3 text-center">
+          <div class="text-xs font-extrabold text-amber-700">JUMLAH SKOR</div>
+          <div id="final-score-val" class="font-fredoka font-bold text-2xl sm:text-3xl text-amber-600">1500</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-3 text-center">
+          <div class="text-xs font-extrabold text-emerald-700">STAGE SELESAI</div>
+          <div class="font-fredoka font-bold text-2xl sm:text-3xl text-emerald-600">3 / 3</div>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-3 text-center">
+          <div class="text-xs font-extrabold text-sky-700">SOALAN DIJAWAB</div>
+          <div class="font-fredoka font-bold text-2xl sm:text-3xl text-sky-600" id="final-answered">15 / 15</div>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-3xl p-3 text-center">
+          <div class="text-xs font-extrabold text-purple-700">BINTANG & ANUGERAH</div>
+          <div id="final-stars-val" class="font-fredoka font-bold text-lg sm:text-xl text-purple-700">⭐ 15 / 15</div>
+          <div id="final-medal-badge" class="text-xs font-extrabold text-amber-600 mt-0.5">🥇 Bintang Emas</div>
+        </div>
+      </div>
+
+      <!-- ================= SECTION 20: RINGKASAN PEMBELAJARAN ================= -->
+      <div id="learning-summary-section" class="w-full bg-white/85 rounded-3xl p-4 sm:p-6 border-2 border-indigo-100 flex flex-col gap-5 text-left">
+        <div class="text-center">
+          <h3 class="font-title font-extrabold text-xl sm:text-3xl text-indigo-800">
+            📚 APA YANG TELAH KITA PELAJARI?
+          </h3>
+          <p class="text-xs sm:text-sm font-bold text-slate-600">
+            Semua emosi adalah normal! Mari kita ingat semula cara mengenali, memahami dan menguruskan perasaan kita.
+          </p>
+        </div>
+
+        <!-- A. KENALI LIMA EMOSI -->
+        <div>
+          <h4 class="font-title font-extrabold text-base sm:text-lg text-pink-600 mb-2.5">
+            A. KENALI LIMA EMOSI
+          </h4>
+          <div id="summary-emotions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- B. FAHAMI SITUASI -->
+        <div>
+          <h4 class="font-title font-extrabold text-base sm:text-lg text-sky-600 mb-2.5">
+            B. FAHAMI SITUASI HARIAN
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm font-bold">
+            <div class="p-3 rounded-2xl bg-yellow-50 border border-yellow-200">
+              <div class="font-extrabold text-amber-700 mb-1">🎁 Mendapat Hadiah / Bermain</div>
+              <p class="text-slate-700">Membuatkan hati kita berasa <strong>GEMBIRA</strong> dan ceria bersama kawan dan keluarga.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+              <div class="font-extrabold text-blue-700 mb-1">🧸 Barang Rosak / Guruh Kuat</div>
+              <p class="text-slate-700">Wajar jika kita berasa <strong>SEDIH</strong> atau <strong>TAKUT</strong>. Beritahu ibu bapa atau guru.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200">
+              <div class="font-extrabold text-orange-700 mb-1">🧩 Barang Diambil / Bunyi Mengejut</div>
+              <p class="text-slate-700">Kita mungkin berasa <strong>MARAH</strong> atau <strong>TERKEJUT</strong>. Tarik nafas dan bertenang dahulu.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- C. CARA MENGURUSKAN EMOSI -->
+        <div>
+          <h4 class="font-title font-extrabold text-base sm:text-lg text-emerald-600 mb-2.5">
+            C. LIMA CARA MENGURUSKAN EMOSI
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs sm:text-sm font-bold text-slate-700">
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2">
+              <span class="text-lg">🌬️</span>
+              <span>1. Tarik nafas perlahan-lahan.</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2">
+              <span class="text-lg">🗣️</span>
+              <span>2. Beritahu orang yang dipercayai tentang perasaan kita.</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2">
+              <span class="text-lg">🛋️</span>
+              <span>3. Berehat seketika apabila berasa marah.</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2">
+              <span class="text-lg">🤝</span>
+              <span>4. Minta bantuan apabila berasa takut atau sedih.</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2">
+              <span class="text-lg">💬</span>
+              <span>5. Gunakan kata-kata yang baik untuk menyampaikan perasaan.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= SECTION 21: BUTANG SELEPAS PERMAINAN ================= -->
+      <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+        <button onclick="resetFullGame()" class="btn-3d py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-title font-extrabold text-base cursor-pointer">
+          🔄 MAIN SEMULA
+        </button>
+        <button onclick="openEmotionReviewModal()" class="btn-3d py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-white font-title font-extrabold text-base cursor-pointer">
+          📖 ULANG KAJI EMOSI
+        </button>
+        <button onclick="openStageModalFromVictory()" class="btn-3d py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 text-white font-title font-extrabold text-base cursor-pointer">
+          🗺️ MAIN MENGIKUT STAGE
+        </button>
+        <button onclick="returnToMainMenu()" class="btn-3d py-3.5 px-4 rounded-2xl bg-white text-indigo-700 border-2 border-indigo-200 font-title font-extrabold text-base cursor-pointer">
+          🏠 KEMBALI KE MENU UTAMA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 7: ULANG KAJI EMOSI MODAL ================= -->
+  <div id="modal-review" class="fixed inset-0 z-50 hidden overflow-y-auto p-3 sm:p-6 bg-indigo-950/45 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto glass-panel rounded-[2.2rem] p-5 sm:p-8 flex flex-col items-center gap-4 my-4">
+      <h2 class="font-title font-extrabold text-2xl sm:text-4xl text-indigo-800 text-center">
+        📖 KAD ULANG KAJI LIMA EMOSI
+      </h2>
+      <p class="text-xs sm:text-sm font-bold text-slate-600 text-center">
+        Sentuh atau klik mana-mana karakter untuk membaca penerangan daripada AI LUNA!
+      </p>
+      <div id="review-cards-list" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+      <button onclick="closeEmotionReviewModal()" class="btn-3d px-8 py-3 rounded-2xl bg-indigo-600 text-white font-title font-bold text-lg cursor-pointer mt-2">
+        ✅ Tutup Ulang Kaji
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * EMOTION QUEST — MISSION SOSIOEMOSI
+     * Permainan Pendidikan Interaktif Web-based AR untuk Kanak-Kanak Prasekolah (5-6 Tahun)
+     * ============================================================================
+     */
+
+    const sfx = new Proxy({}, { get: () => () => {} }); // tiada bunyi
+
+    // ==================== 2. AI LUNA VISUAL & TEXT DIALOG ENGINE (NO SPEECH / NO TTS) ====================
+    let lastLunaMessage = "Hai! Selamat datang ke Emotion World!";
+    let lastLunaMood = "instruction";
+    let lunaVisualTimer = null;
+
+    function animateLunaVisual(mood = 'instruction') {
+      const badgeEl = document.getElementById('luna-visual-badge');
+      const mouthIdle = document.getElementById('luna-mouth-idle');
+      const mouthTalk = document.getElementById('luna-mouth-talk');
+
+      if (lunaVisualTimer) {
+        clearTimeout(lunaVisualTimer);
+        lunaVisualTimer = null;
+      }
+
+      if (badgeEl) {
+        if (mood === 'excited') {
+          badgeEl.textContent = '🌟 Hebat! Syabas!';
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold';
+        } else if (mood === 'gentle') {
+          badgeEl.textContent = '💛 Cuba Lagi!';
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold';
+        } else {
+          badgeEl.textContent = '💬 Petunjuk AI LUNA';
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[11px] font-extrabold';
+        }
+      }
+
+      // Brief cheerful visual expression pulse on AI Luna's avatar
+      if (mouthIdle && mouthTalk) {
+        mouthIdle.classList.add('hidden');
+        mouthTalk.classList.remove('hidden');
+        lunaVisualTimer = setTimeout(() => {
+          mouthIdle.classList.remove('hidden');
+          mouthTalk.classList.add('hidden');
+        }, 750);
+      }
+    }
+
+    /**
+     * Display AI LUNA guidance purely via on-screen text and visual expression
+     * @param {string} text - Malaysian Malay guidance text
+     * @param {boolean} _unused - Kept for compatibility
+     * @param {'instruction'|'excited'|'gentle'} tone - Visual mood indicator
+     */
+    function lunaSpeak(text, _unused = true, tone = 'instruction') {
+      const fx = document.getElementById('luna-fx');
+      if (fx) { fx.textContent = { excited: '😲', gentle: '💪', instruction: '👋' }[tone]; fx.className = 'absolute -top-2 -left-2 text-2xl ' + (tone === 'instruction' ? 'luna-wave' : 'anim-surprised'); }
+      lastLunaMessage = text;
+      lastLunaMood = tone;
+      const dialogEl = document.getElementById('luna-dialog-text');
+      if (dialogEl) {
+        dialogEl.textContent = text;
+      }
+      animateLunaVisual(tone);
+    }
+
+    // ==================== 3. FIVE EMOTION CHARACTERS (3D-STYLE SVG) ====================
+    const EMOTIONS = {
+      GEMBIRA: {
+        id: 'GEMBIRA',
+        name: 'GEMBIRA',
+        en: 'HAPPY',
+        colorHex: '#FACC15',
+        bgClass: 'bg-yellow-100 border-yellow-400 text-yellow-900',
+        badgeClass: 'bg-yellow-400 text-yellow-950',
+        animClass: 'anim-happy',
+        traits: 'Tersenyum lebar, mulut terbuka ketawa, mata ceria & pipi kemerahan.',
+        example: 'Mendapat hadiah daripada ibu bapa & bermain bersama rakan.',
+        desc: 'Emosi gembira ditunjukkan melalui senyuman lebar dan wajah yang ceria.'
+      },
+      SEDIH: {
+        id: 'SEDIH',
+        name: 'SEDIH',
+        en: 'SAD',
+        colorHex: '#60A5FA',
+        bgClass: 'bg-blue-100 border-blue-400 text-blue-900',
+        badgeClass: 'bg-blue-400 text-white',
+        animClass: 'anim-sad',
+        traits: 'Mulut melengkung ke bawah, mata sayu berkaca & kening menurun.',
+        example: 'Mainan kesayangan rosak atau kehilangan anak patung.',
+        desc: 'Emosi sedih ditunjukkan melalui mulut melengkung ke bawah dan mata yang sayu.'
+      },
+      TAKUT: {
+        id: 'TAKUT',
+        name: 'TAKUT',
+        en: 'SCARED',
+        colorHex: '#A78BFA',
+        bgClass: 'bg-purple-100 border-purple-400 text-purple-900',
+        badgeClass: 'bg-purple-500 text-white',
+        animClass: 'anim-scared',
+        traits: 'Mata terbuka luas, kening terangkat cemas & mulut sedikit terbuka.',
+        example: 'Mendengar bunyi guruh yang kuat atau berada di tempat gelap.',
+        desc: 'Emosi takut ditunjukkan apabila mata terbuka luas dengan kening cemas.'
+      },
+      MARAH: {
+        id: 'MARAH',
+        name: 'MARAH',
+        en: 'ANGRY',
+        colorHex: '#F97316',
+        bgClass: 'bg-orange-100 border-orange-500 text-red-900',
+        badgeClass: 'bg-red-500 text-white',
+        animClass: 'anim-angry',
+        traits: 'Kening berkerut tajam, mata tajam & mulut mengetap.',
+        example: 'Rakan mengambil barang tanpa meminta izin.',
+        desc: 'Emosi marah ditunjukkan melalui kening yang berkerut dan mulut mengetap.'
+      },
+      TERKEJUT: {
+        id: 'TERKEJUT',
+        name: 'TERKEJUT',
+        en: 'SURPRISED',
+        colorHex: '#FB923C',
+        bgClass: 'bg-amber-100 border-orange-400 text-orange-950',
+        badgeClass: 'bg-orange-500 text-white',
+        animClass: 'anim-surprised',
+        traits: 'Mata terbuka luas, kening tinggi & mulut berbentuk bulat (O).',
+        example: 'Menerima hadiah kejutan atau melihat belon meletup.',
+        desc: 'Emosi terkejut ditunjukkan dengan mata bulat besar dan mulut berbentuk bulat.'
+      }
+    };
+
+    function renderCharacterSVG(emotionKey, sizeClass = 'w-28 h-28', animate = true) {
+      const anim = animate ? EMOTIONS[emotionKey].animClass : '';
+      const uid = emotionKey + '_' + Math.floor(Math.random() * 100000);
+
+      if (emotionKey === 'GEMBIRA') {
+        return `
+          <svg viewBox="0 0 140 140" class="${sizeClass} ${anim} drop-shadow-lg overflow-visible">
+            <defs>
+              <radialGradient id="grad_${uid}" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#EAB308"/>
+              </radialGradient>
+            </defs>
+            <!-- Cute Little Arms Raising Happily -->
+            <path d="M 24 82 Q 8 64 18 52" stroke="#EAB308" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <path d="M 116 82 Q 132 64 122 52" stroke="#EAB308" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <!-- 3D Round Body -->
+            <circle cx="70" cy="74" r="52" fill="url(#grad_${uid})" stroke="#CA8A04" stroke-width="3"/>
+            <!-- Gloss Highlight -->
+            <ellipse cx="50" cy="40" rx="18" ry="9" transform="rotate(-20 50 40)" fill="#FFFFFF" opacity="0.55"/>
+            <!-- Happy Arched Eyebrows -->
+            <path d="M 38 50 Q 48 41 58 50" stroke="#713F12" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 82 50 Q 92 41 102 50" stroke="#713F12" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Sparkling Cheerful Eyes -->
+            <circle cx="48" cy="63" r="9" fill="#1E293B"/>
+            <circle cx="45" cy="60" r="3.5" fill="#FFFFFF"/>
+            <circle cx="51" cy="66" r="1.5" fill="#FFFFFF"/>
+            <circle cx="92" cy="63" r="9" fill="#1E293B"/>
+            <circle cx="89" cy="60" r="3.5" fill="#FFFFFF"/>
+            <circle cx="95" cy="66" r="1.5" fill="#FFFFFF"/>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="34" cy="76" rx="9" ry="5.5" fill="#FB7185" opacity="0.65"/>
+            <ellipse cx="106" cy="76" rx="9" ry="5.5" fill="#FB7185" opacity="0.65"/>
+            <!-- Wide Laughing Smile -->
+            <path d="M 44 80 Q 70 114 96 80 Z" fill="#991B1B" stroke="#713F12" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M 54 94 Q 70 106 86 94 Q 70 88 54 94 Z" fill="#FB7185"/>
+          </svg>
+        `;
+      }
+
+      if (emotionKey === 'SEDIH') {
+        return `
+          <svg viewBox="0 0 140 140" class="${sizeClass} ${anim} drop-shadow-lg overflow-visible">
+            <defs>
+              <radialGradient id="grad_${uid}" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#DBEAFE"/>
+                <stop offset="55%" stop-color="#60A5FA"/>
+                <stop offset="100%" stop-color="#2563EB"/>
+              </radialGradient>
+            </defs>
+            <!-- Drooping Arms -->
+            <path d="M 24 84 Q 14 102 24 114" stroke="#3B82F6" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <path d="M 116 84 Q 126 102 116 114" stroke="#3B82F6" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <!-- 3D Body -->
+            <circle cx="70" cy="74" r="52" fill="url(#grad_${uid})" stroke="#1D4ED8" stroke-width="3"/>
+            <ellipse cx="50" cy="40" rx="16" ry="8" transform="rotate(-20 50 40)" fill="#FFFFFF" opacity="0.45"/>
+            <!-- Drooping Sad Eyebrows -->
+            <path d="M 36 55 Q 48 49 58 45" stroke="#1E3A8A" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 104 55 Q 92 49 82 45" stroke="#1E3A8A" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Teary Glossy Eyes -->
+            <circle cx="48" cy="66" r="8.5" fill="#1E293B"/>
+            <circle cx="45" cy="63" r="3" fill="#FFFFFF"/>
+            <circle cx="92" cy="66" r="8.5" fill="#1E293B"/>
+            <circle cx="89" cy="63" r="3" fill="#FFFFFF"/>
+            <!-- Cute Teardrop -->
+            <path d="M 36 74 Q 31 84 36 88 Q 41 84 36 74 Z" fill="#BAE6FD" stroke="#38BDF8" stroke-width="1.5"/>
+            <!-- Downward Curved Sad Mouth -->
+            <path d="M 48 99 Q 70 81 92 99" stroke="#1E3A8A" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      if (emotionKey === 'TAKUT') {
+        return `
+          <svg viewBox="0 0 140 140" class="${sizeClass} ${anim} drop-shadow-lg overflow-visible">
+            <defs>
+              <radialGradient id="grad_${uid}" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#EDE9FE"/>
+                <stop offset="55%" stop-color="#A78BFA"/>
+                <stop offset="100%" stop-color="#7C3AED"/>
+              </radialGradient>
+            </defs>
+            <!-- Hands Near Cheeks -->
+            <circle cx="24" cy="88" r="11" fill="#8B5CF6" stroke="#5B21B6" stroke-width="2.5"/>
+            <circle cx="116" cy="88" r="11" fill="#8B5CF6" stroke="#5B21B6" stroke-width="2.5"/>
+            <!-- 3D Body -->
+            <circle cx="70" cy="74" r="52" fill="url(#grad_${uid})" stroke="#5B21B6" stroke-width="3"/>
+            <ellipse cx="50" cy="39" rx="16" ry="8" transform="rotate(-20 50 39)" fill="#FFFFFF" opacity="0.45"/>
+            <!-- Worried Raised Eyebrows -->
+            <path d="M 36 47 Q 48 39 58 45" stroke="#3B0764" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 104 47 Q 92 39 82 45" stroke="#3B0764" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Wide Anxious Eyes -->
+            <circle cx="48" cy="63" r="11" fill="#FFFFFF" stroke="#3B0764" stroke-width="2.5"/>
+            <circle cx="48" cy="63" r="5" fill="#1E1B4B"/>
+            <circle cx="92" cy="63" r="11" fill="#FFFFFF" stroke="#3B0764" stroke-width="2.5"/>
+            <circle cx="92" cy="63" r="5" fill="#1E1B4B"/>
+            <!-- Sweat Drop -->
+            <path d="M 106 42 Q 111 50 106 54 Q 101 50 106 42 Z" fill="#BAE6FD"/>
+            <!-- Wavy Slightly Open Mouth -->
+            <path d="M 52 94 Q 61 87 70 94 Q 79 101 88 94 Q 79 104 70 99 Q 61 104 52 94 Z" fill="#4C1D95" stroke="#3B0764" stroke-width="2.5"/>
+          </svg>
+        `;
+      }
+
+      if (emotionKey === 'MARAH') {
+        return `
+          <svg viewBox="0 0 140 140" class="${sizeClass} ${anim} drop-shadow-lg overflow-visible">
+            <defs>
+              <radialGradient id="grad_${uid}" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FED7AA"/>
+                <stop offset="50%" stop-color="#F97316"/>
+                <stop offset="100%" stop-color="#DC2626"/>
+              </radialGradient>
+            </defs>
+            <!-- Crossed/Fist Arms -->
+            <circle cx="22" cy="84" r="11" fill="#EA580C" stroke="#991B1B" stroke-width="2.5"/>
+            <circle cx="118" cy="84" r="11" fill="#EA580C" stroke="#991B1B" stroke-width="2.5"/>
+            <!-- 3D Body -->
+            <circle cx="70" cy="74" r="52" fill="url(#grad_${uid})" stroke="#991B1B" stroke-width="3"/>
+            <ellipse cx="50" cy="39" rx="15" ry="7" transform="rotate(-20 50 39)" fill="#FFFFFF" opacity="0.4"/>
+            <!-- Furrowed V-Shaped Eyebrows -->
+            <path d="M 35 45 L 59 56" stroke="#450A0A" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 105 45 L 81 56" stroke="#450A0A" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Sharp Determined Eyes -->
+            <circle cx="48" cy="66" r="8" fill="#1E293B"/>
+            <circle cx="46" cy="64" r="2.5" fill="#FFFFFF"/>
+            <circle cx="92" cy="66" r="8" fill="#1E293B"/>
+            <circle cx="90" cy="64" r="2.5" fill="#FFFFFF"/>
+            <!-- Clenched Teeth / Tense Mouth -->
+            <rect x="48" y="87" width="44" height="14" rx="7" fill="#FFFFFF" stroke="#7F1D1D" stroke-width="3.5"/>
+            <line x1="48" y1="94" x2="92" y2="94" stroke="#7F1D1D" stroke-width="2.5"/>
+            <line x1="62" y1="87" x2="62" y2="101" stroke="#7F1D1D" stroke-width="2"/>
+            <line x1="78" y1="87" x2="78" y2="101" stroke="#7F1D1D" stroke-width="2"/>
+          </svg>
+        `;
+      }
+
+      // TERKEJUT (SURPRISED)
+      return `
+        <svg viewBox="0 0 140 140" class="${sizeClass} ${anim} drop-shadow-lg overflow-visible">
+          <defs>
+            <radialGradient id="grad_${uid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FFEDD5"/>
+              <stop offset="55%" stop-color="#FB923C"/>
+              <stop offset="100%" stop-color="#EA580C"/>
+            </radialGradient>
+          </defs>
+          <!-- Arms Out in Surprise -->
+          <path d="M 22 76 L 8 66" stroke="#EA580C" stroke-width="11" stroke-linecap="round"/>
+          <path d="M 118 76 L 132 66" stroke="#EA580C" stroke-width="11" stroke-linecap="round"/>
+          <!-- 3D Body -->
+          <circle cx="70" cy="74" r="52" fill="url(#grad_${uid})" stroke="#C2410C" stroke-width="3"/>
+          <ellipse cx="50" cy="39" rx="16" ry="8" transform="rotate(-20 50 39)" fill="#FFFFFF" opacity="0.5"/>
+          <!-- High Arched Eyebrows -->
+          <path d="M 37 42 Q 48 31 59 42" stroke="#7C2D12" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M 81 42 Q 92 31 103 42" stroke="#7C2D12" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- Big Wide Eyes -->
+          <circle cx="48" cy="61" r="11.5" fill="#FFFFFF" stroke="#7C2D12" stroke-width="2.5"/>
+          <circle cx="48" cy="61" r="5.5" fill="#1E293B"/>
+          <circle cx="46" cy="59" r="2" fill="#FFFFFF"/>
+          <circle cx="92" cy="61" r="11.5" fill="#FFFFFF" stroke="#7C2D12" stroke-width="2.5"/>
+          <circle cx="92" cy="61" r="5.5" fill="#1E293B"/>
+          <circle cx="90" cy="59" r="2" fill="#FFFFFF"/>
+          <!-- Round 'O' Mouth -->
+          <ellipse cx="70" cy="94" rx="11" ry="14" fill="#9A3412" stroke="#7C2D12" stroke-width="3"/>
+          <ellipse cx="70" cy="99" rx="6" ry="5" fill="#FB7185"/>
+        </svg>
+      `;
+    }
+
+    // ==================== 4. SITUATION ILLUSTRATIONS (SVG SCENES) ====================
+    function renderSituationSVG(sceneId) {
+      const scenes = {
+        // STAGE 2 SCENES
+        gift_birthday: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-100 to-yellow-100 border-2 border-amber-300 shadow-inner">
+            <circle cx="40" cy="30" r="16" fill="#FDE047" opacity="0.8"/>
+            <!-- Confetti -->
+            <circle cx="70" cy="25" r="4" fill="#F43F5E"/><circle cx="195" cy="30" r="4" fill="#3B82F6"/><circle cx="220" cy="55" r="4" fill="#10B981"/>
+            <!-- Big Birthday Gift Box -->
+            <rect x="85" y="58" width="90" height="72" rx="10" fill="#F43F5E" stroke="#BE123C" stroke-width="3"/>
+            <rect x="78" y="46" width="104" height="18" rx="6" fill="#FB7185" stroke="#BE123C" stroke-width="3"/>
+            <rect x="122" y="46" width="16" height="84" fill="#FACC15"/>
+            <path d="M 130 46 C 110 20, 95 42, 122 46 C 138 42, 150 20, 130 46 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+            <text x="130" y="144" text-anchor="middle" font-size="12" font-weight="bold" fill="#881337">🎁 Hadiah Hari Lahir</text>
+          </svg>`,
+        lost_doll: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-slate-200 to-blue-100 border-2 border-blue-300 shadow-inner">
+            <!-- Broken / Dropped Teddy Bear -->
+            <circle cx="130" cy="72" r="24" fill="#D97706"/>
+            <circle cx="112" cy="54" r="9" fill="#B45309"/>
+            <circle cx="148" cy="54" r="9" fill="#B45309"/>
+            <circle cx="122" cy="68" r="3" fill="#1E293B"/>
+            <circle cx="138" cy="68" r="3" fill="#1E293B"/>
+            <ellipse cx="130" cy="78" rx="8" ry="6" fill="#FDE68A"/>
+            <!-- Question & Tear icons -->
+            <text x="72" y="55" font-size="22" font-weight="bold" fill="#2563EB">?</text>
+            <text x="175" y="55" font-size="22" font-weight="bold" fill="#2563EB">💧</text>
+            <text x="130" y="135" text-anchor="middle" font-size="12" font-weight="bold" fill="#1E3A8A">🧸 Anak Patung Hilang</text>
+          </svg>`,
+        loud_thunder: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-indigo-900 to-purple-800 border-2 border-purple-400 shadow-inner">
+            <!-- Dark Storm Cloud -->
+            <path d="M 75 62 A 22 22 0 0 1 112 45 A 28 28 0 0 1 165 48 A 20 20 0 0 1 185 65 Z" fill="#475569"/>
+            <!-- Lightning Bolt -->
+            <polygon points="132,62 115,96 132,96 120,126 155,86 136,86" fill="#FACC15" stroke="#FEF08A" stroke-width="2"/>
+            <!-- Sound Waves -->
+            <text x="52" y="95" font-size="15" font-weight="bold" fill="#FDE047">BOOM!</text>
+            <text x="172" y="95" font-size="15" font-weight="bold" fill="#FDE047">⚡</text>
+            <text x="130" y="142" text-anchor="middle" font-size="12" font-weight="bold" fill="#E9D5FF">⛈️ Bunyi Guruh Kuat</text>
+          </svg>`,
+        snatch_pencil: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-orange-100 to-red-100 border-2 border-orange-300 shadow-inner">
+            <!-- Pencil Being Grabbed -->
+            <g transform="rotate(-18 130 72)">
+              <rect x="75" y="64" width="95" height="16" rx="3" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+              <polygon points="170,64 192,72 170,80" fill="#FDE68A"/>
+              <polygon points="185,69 192,72 185,75" fill="#1E293B"/>
+              <rect x="65" y="64" width="12" height="16" rx="2" fill="#FB7185"/>
+            </g>
+            <!-- Grabbing Hand & Exclamation -->
+            <text x="55" y="50" font-size="22">✋</text>
+            <text x="188" y="48" font-size="22" font-weight="bold" fill="#DC2626">❗</text>
+            <text x="130" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#9A3412">✏️ Ambil Pensel Tanpa Izin</text>
+          </svg>`,
+        surprise_box: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-amber-100 to-pink-100 border-2 border-pink-300 shadow-inner">
+            <!-- Open Pop-up Box -->
+            <rect x="92" y="74" width="76" height="52" rx="8" fill="#8B5CF6" stroke="#5B21B6" stroke-width="2.5"/>
+            <rect x="85" y="44" width="76" height="14" rx="4" transform="rotate(-18 85 44)" fill="#A78BFA" stroke="#5B21B6" stroke-width="2"/>
+            <!-- Stars & Sparkles popping out -->
+            <text x="118" y="64" font-size="26">🌟</text>
+            <text x="72" y="44" font-size="18">✨</text>
+            <text x="172" y="46" font-size="18">🎉</text>
+            <text x="130" y="142" text-anchor="middle" font-size="12" font-weight="bold" fill="#831843">🎊 Kejutan Istimewa!</text>
+          </svg>`,
+        playground_friends: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-200 to-emerald-100 border-2 border-emerald-300 shadow-inner">
+            <!-- Sunny Park & Slide -->
+            <circle cx="222" cy="28" r="15" fill="#FACC15"/>
+            <rect x="0" y="114" width="260" height="36" fill="#4ADE80"/>
+            <!-- Two Happy Kids Icons -->
+            <circle cx="95" cy="76" r="18" fill="#FDE047" stroke="#CA8A04" stroke-width="2.5"/>
+            <path d="M 88 78 Q 95 86 102 78" stroke="#713F12" stroke-width="2.5" fill="none"/>
+            <circle cx="165" cy="76" r="18" fill="#FDBA74" stroke="#C2410C" stroke-width="2.5"/>
+            <path d="M 158 78 Q 165 86 172 78" stroke="#7C2D12" stroke-width="2.5" fill="none"/>
+            <text x="130" y="54" text-anchor="middle" font-size="20">⚽</text>
+            <text x="130" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#065F46">🛝 Bermain Bersama Rakan</text>
+          </svg>`,
+
+        // STAGE 3 SCENES
+        manage_angry: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-red-50 to-orange-100 border-2 border-orange-300 shadow-inner">
+            <!-- Toy Blocks & Robot -->
+            <rect x="75" y="78" width="34" height="34" rx="6" fill="#3B82F6"/>
+            <rect x="115" y="78" width="34" height="34" rx="6" fill="#EF4444"/>
+            <polygon points="112,48 94,76 130,76" fill="#FACC15"/>
+            <text x="175" y="75" font-size="26">🧸</text>
+            <text x="130" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#9A3412">💢 Mainan Diambil Tanpa Izin</text>
+          </svg>`,
+        manage_sad: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-blue-50 to-indigo-100 border-2 border-blue-300 shadow-inner">
+            <!-- Kid sitting alone on bench -->
+            <rect x="65" y="92" width="130" height="12" rx="4" fill="#92400E"/>
+            <circle cx="130" cy="64" r="20" fill="#93C5FD" stroke="#2563EB" stroke-width="2.5"/>
+            <path d="M 122 72 Q 130 65 138 72" stroke="#1E3A8A" stroke-width="2.5" fill="none"/>
+            <text x="130" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#1E40AF">🪑 Tiada Kawan Bermain</text>
+          </svg>`,
+        manage_scared: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-purple-900 to-indigo-800 border-2 border-purple-300 shadow-inner">
+            <text x="130" y="68" text-anchor="middle" font-size="36">⛈️⚡</text>
+            <text x="130" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#FDE047">Guruh Berdentum Kuat</text>
+            <text x="130" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#E9D5FF">💜 Perasaan Takut</text>
+          </svg>`,
+        manage_happy: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-yellow-100 to-emerald-100 border-2 border-yellow-400 shadow-inner">
+            <text x="130" y="68" text-anchor="middle" font-size="38">🎨🏆</text>
+            <text x="130" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#047857">Tugasan Siap Dengan Cantik!</text>
+            <text x="130" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400E">💛 Perasaan Gembira</text>
+          </svg>`,
+        manage_surprised: `
+          <svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-orange-100 to-amber-100 border-2 border-orange-400 shadow-inner">
+            <text x="130" y="68" text-anchor="middle" font-size="38">🎈💥</text>
+            <text x="130" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#C2410C">Belon Meletup Tiba-tiba!</text>
+            <text x="130" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#9A3412">🧡 Perasaan Terkejut</text>
+          </svg>`
+      };
+      scenes.blocks = `<svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-100 border-2 border-purple-300"><text x="130" y="84" text-anchor="middle" font-size="44">🧱💥👦</text><text x="130" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730A3">Binaan Blok Rosak</text></svg>`;
+      scenes.butterfly = `<svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-100 border-2 border-purple-300"><text x="130" y="84" text-anchor="middle" font-size="44">🦋✋👧</text><text x="130" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730A3">Rama-rama Hinggap</text></svg>`;
+      scenes.wait = `<svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-100 border-2 border-purple-300"><text x="130" y="84" text-anchor="middle" font-size="44">🏠🕕👧</text><text x="130" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730A3">Menunggu Ibu Bapa Pulang</text></svg>`;
+      scenes.newact = `<svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-100 border-2 border-purple-300"><text x="130" y="84" text-anchor="middle" font-size="44">🏫🎨🧒</text><text x="130" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730A3">Aktiviti Baharu</text></svg>`;
+      scenes.task = `<svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-100 border-2 border-purple-300"><text x="130" y="84" text-anchor="middle" font-size="44">📝✂️🧒</text><text x="130" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730A3">Tugasan Belum Siap</text></svg>`;
+      scenes.excited = `<svg viewBox="0 0 260 150" class="w-56 sm:w-64 h-32 sm:h-36 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-100 border-2 border-purple-300"><text x="130" y="84" text-anchor="middle" font-size="44">⚽🤸👫</text><text x="130" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730A3">Bermain Terlalu Teruja</text></svg>`;
+      return scenes[sceneId] || '';
+    }
+
+    // ==================== 5. COMPLETE QUESTION BANK (15 QUESTIONS, ALL 5 EMOTIONS) ====================
+    const QUESTION_BANK = {
+      1: [
+        {
+          id: 's1_q1',
+          emotion: 'GEMBIRA',
+          prompt: 'Apakah emosi yang ditunjukkan oleh wajah yang tersenyum lebar ini?',
+          lunaIntro: 'Hai adik! Cuba teka, apakah emosi yang ditunjukkan oleh wajah ceria ini?',
+          options: ['GEMBIRA', 'SEDIH', 'TAKUT', 'MARAH'],
+          correctFeedback: 'Wah, bagusnya! Betul, pandainya kamu! Ini ialah emosi GEMBIRA kerana wajahnya tersenyum lebar dan ceria.',
+          wrongHint: 'Tak mengapa, cuba sekali lagi ya! Perhatikan senyuman lebar dan mata yang berseri itu!'
+        },
+        {
+          id: 's1_q2',
+          emotion: 'SEDIH',
+          prompt: 'Apakah emosi yang ditunjukkan oleh wajah yang muram dan berkaca ini?',
+          lunaIntro: 'Cuba tengok mulut yang melengkung ke bawah ini. Agak-agak, apakah emosi karakter ini?',
+          options: ['GEMBIRA', 'SEDIH', 'MARAH', 'TERKEJUT'],
+          correctFeedback: 'Yeay! Pandainya kamu! Ini ialah emosi SEDIH. Mulutnya melengkung ke bawah dan matanya sayu.',
+          wrongHint: 'Alamak, hampir tepat! Cuba perhatikan air mata dan mulut yang melengkung ke bawah tu.'
+        },
+        {
+          id: 's1_q3',
+          emotion: 'TAKUT',
+          prompt: 'Apakah emosi yang ditunjukkan oleh wajah dengan mata terbuka luas cemas ini?',
+          lunaIntro: 'Tengok wajah karakter ini yang nampak risau. Cuba teka, apakah emosinya?',
+          options: ['GEMBIRA', 'SEDIH', 'TAKUT', 'MARAH'],
+          correctFeedback: 'Wah, hebatnya! Betul, ini ialah emosi TAKUT! Matanya terbuka luas dan nampak bimbang.',
+          wrongHint: 'Tak mengapa, cuba sekali lagi! Karakter ini nampak cemas dan sedikit menggigil.'
+        },
+        {
+          id: 's1_q4',
+          emotion: 'MARAH',
+          prompt: 'Apakah emosi yang ditunjukkan oleh wajah yang berkerut dan mengetap gigi ini?',
+          lunaIntro: 'Perhatikan kening yang berkerut tajam ini. Cuba teka, apakah emosi yang ditunjukkan?',
+          options: ['SEDIH', 'TAKUT', 'MARAH', 'TERKEJUT'],
+          correctFeedback: 'Betul! Pandainya kamu! Ini ialah emosi MARAH. Keningnya berkerut dan mulutnya mengetap.',
+          wrongHint: 'Belum tepat lagi. Cuba perhatikan kening yang berkerut dan wajah merah jingga ini.'
+        },
+        {
+          id: 's1_q5',
+          emotion: 'TERKEJUT',
+          prompt: 'Apakah emosi yang ditunjukkan oleh wajah dengan mulut berbentuk bulat ini?',
+          lunaIntro: 'Wah, matanya bulat besar dan mulutnya berbentuk O! Cuba teka, apakah emosi ini?',
+          options: ['GEMBIRA', 'TAKUT', 'MARAH', 'TERKEJUT'],
+          correctFeedback: 'Yeay! Kamu berjaya meneka emosi ini! Ini ialah emosi TERKEJUT dengan mulut berbentuk bulat.',
+          wrongHint: 'Cuba perhatikan sekali lagi mulutnya yang berbentuk bulat seperti huruf O!'
+        }
+      ],
+      2: [{"id": "s2_q1", "emotion": "GEMBIRA", "scene": "gift_birthday", "prompt": "Ali menerima hadiah hari lahir daripada ibu bapanya. Apakah emosi yang mungkin dirasai oleh Ali?", "lunaIntro": "Ali menerima hadiah hari lahir daripada ibu bapanya. Apa agaknya emosinya?", "options": ["GEMBIRA", "SEDIH", "MARAH", "TAKUT"], "correctFeedback": "Tahniah! Jawapan awak betul! Ali mungkin berasa GEMBIRA.", "wrongHint": "Lihat hadiah itu. Wajah bagaimana kalau dapat hadiah?"}, {"id": "s2_q2", "emotion": "SEDIH", "scene": "lost_doll", "prompt": "Siti kehilangan anak patung kesayangannya. Apakah emosi yang mungkin dirasai oleh Siti?", "lunaIntro": "Siti kehilangan anak patung kesayangannya. Apa agaknya emosinya?", "options": ["TERKEJUT", "SEDIH", "GEMBIRA", "MARAH"], "correctFeedback": "Tahniah! Jawapan awak betul! Siti mungkin berasa SEDIH.", "wrongHint": "Bayangkan barang kesayangan kita hilang."}, {"id": "s2_q3", "emotion": "TAKUT", "scene": "loud_thunder", "prompt": "Amir terdengar bunyi guruh yang sangat kuat ketika hujan. Apakah emosi yang mungkin dirasai oleh Amir?", "lunaIntro": "Amir terdengar bunyi guruh yang sangat kuat ketika hujan. Apa agaknya emosinya?", "options": ["GEMBIRA", "TAKUT", "MARAH", "SEDIH"], "correctFeedback": "Tahniah! Jawapan awak betul! Amir mungkin berasa TAKUT.", "wrongHint": "Bunyi kuat boleh buat kita mahu dipeluk."}, {"id": "s2_q4", "emotion": "MARAH", "scene": "blocks", "prompt": "Danial berasa kecewa kerana rakannya merosakkan binaan blok yang telah disiapkannya. Apakah emosi yang mungkin dirasai oleh Danial?", "lunaIntro": "Danial berasa kecewa kerana rakannya merosakkan binaan blok yang telah disiapkannya. Apa agaknya emosinya?", "options": ["GEMBIRA", "TERKEJUT", "MARAH", "SEDIH"], "correctFeedback": "Tahniah! Jawapan awak betul! Danial mungkin berasa MARAH.", "wrongHint": "Danial sudah penat menyusun. Kening dia mungkin berkerut."}, {"id": "s2_q5", "emotion": "TERKEJUT", "scene": "butterfly", "prompt": "Aina melihat seekor rama-rama besar hinggap secara tiba-tiba di tangannya. Apakah emosi yang mungkin dirasai oleh Aina?", "lunaIntro": "Aina melihat seekor rama-rama besar hinggap secara tiba-tiba di tangannya. Apa agaknya emosinya?", "options": ["TERKEJUT", "SEDIH", "MARAH", "TAKUT"], "correctFeedback": "Tahniah! Jawapan awak betul! Aina mungkin berasa TERKEJUT.", "wrongHint": "Perkataan \"tiba-tiba\" ialah petunjuk!"}],
+      3: [{"id": "s3_q1", "emotion": "MARAH", "scene": "manage_angry", "prompt": "Kamu berasa marah kerana rakan mengambil mainan kamu tanpa meminta izin. Apakah tindakan yang sesuai?", "lunaIntro": "Kamu berasa marah kerana rakan mengambil mainan kamu tanpa meminta izin. Apa yang patut kamu buat?", "choices": [{"id": "A", "text": "Memukul rakan", "icon": "✊"}, {"id": "B", "text": "Menjerit dengan kuat", "icon": "📢"}, {"id": "C", "text": "Menarik nafas dan bercakap dengan baik", "icon": "🌬️"}, {"id": "D", "text": "Membaling mainan", "icon": "🧸"}], "correctId": "C", "correctFeedback": "Bagus! Tarik nafas bantu kita tenang supaya boleh bercakap elok-elok.", "wrongHint": "Fikirkan tindakan yang selamat dan baik untuk diri serta orang lain."}, {"id": "s3_q2", "emotion": "SEDIH", "scene": "wait", "prompt": "Kamu berasa sedih kerana ibu bapa belum pulang dari tempat kerja. Apakah tindakan yang sesuai?", "lunaIntro": "Kamu berasa sedih kerana ibu bapa belum pulang dari tempat kerja. Apa yang patut kamu buat?", "choices": [{"id": "A", "text": "Menangis tanpa henti", "icon": "😭"}, {"id": "B", "text": "Meminta pelukan daripada penjaga", "icon": "🤗"}, {"id": "C", "text": "Merosakkan barang", "icon": "💥"}, {"id": "D", "text": "Menjerit kepada orang lain", "icon": "📢"}], "correctId": "B", "correctFeedback": "Bagus! Pelukan penjaga buat hati rasa selamat.", "wrongHint": "Fikirkan tindakan yang selamat dan baik untuk diri serta orang lain."}, {"id": "s3_q3", "emotion": "TAKUT", "scene": "newact", "prompt": "Kamu berasa takut untuk mencuba aktiviti baharu di sekolah. Apakah tindakan yang sesuai?", "lunaIntro": "Kamu berasa takut untuk mencuba aktiviti baharu di sekolah. Apa yang patut kamu buat?", "choices": [{"id": "A", "text": "Terus melarikan diri", "icon": "🏃"}, {"id": "B", "text": "Menangis dan enggan mencuba", "icon": "😢"}, {"id": "C", "text": "Meminta bantuan guru dan mencuba secara perlahan-lahan", "icon": "🙋"}, {"id": "D", "text": "Menyembunyikan diri", "icon": "🙈"}], "correctId": "C", "correctFeedback": "Bagus! Guru boleh bantu kita mencuba sedikit demi sedikit.", "wrongHint": "Fikirkan tindakan yang selamat dan baik untuk diri serta orang lain."}, {"id": "s3_q4", "emotion": "SEDIH", "scene": "task", "prompt": "Kamu berasa kecewa kerana tidak berjaya menyiapkan sesuatu tugasan. Apakah tindakan yang sesuai?", "lunaIntro": "Kamu berasa kecewa kerana tidak berjaya menyiapkan sesuatu tugasan. Apa yang patut kamu buat?", "choices": [{"id": "A", "text": "Mengoyakkan tugasan", "icon": "📄"}, {"id": "B", "text": "Berhenti mencuba", "icon": "🛑"}, {"id": "C", "text": "Meminta bantuan guru dan mencuba semula", "icon": "🙋"}, {"id": "D", "text": "Marah kepada rakan", "icon": "😠"}], "correctId": "C", "correctFeedback": "Bagus! Mencuba semula bantu kita belajar.", "wrongHint": "Fikirkan tindakan yang selamat dan baik untuk diri serta orang lain."}, {"id": "s3_q5", "emotion": "GEMBIRA", "scene": "excited", "prompt": "Kamu terlalu gembira ketika bermain bersama rakan sehingga sukar mengawal diri. Apakah tindakan yang sesuai?", "lunaIntro": "Kamu terlalu gembira ketika bermain bersama rakan sehingga sukar mengawal diri. Apa yang patut kamu buat?", "choices": [{"id": "A", "text": "Menjerit sekuat hati", "icon": "📢"}, {"id": "B", "text": "Menolak rakan kerana teruja", "icon": "🖐️"}, {"id": "C", "text": "Bertenang dan bermain dengan selamat", "icon": "🧘"}, {"id": "D", "text": "Berlari tanpa melihat sekeliling", "icon": "🏃"}], "correctId": "C", "correctFeedback": "Bagus! Bermain dengan tenang menjaga kita dan kawan.", "wrongHint": "Fikirkan tindakan yang selamat dan baik untuk diri serta orang lain."}]
+    };
+
+    // ==================== 6. GAME STATE MANAGEMENT ====================
+    const gameState = {
+      currentStage: 1,
+      unlockedStages: [1],
+      completedStages: [],
+      stageQuestions: [],
+      currentQuestionIndex: 0,
+      attemptsOnCurrent: 0,
+      isTransitioning: false,
+      totalScore: 0,
+      stageScores: { 1: 0, 2: 0, 3: 0 },
+      stageStars: { 1: 0, 2: 0, 3: 0 },
+      stageCorrectFirstTry: { 1: 0, 2: 0, 3: 0 },
+      answeredIds: new Set(),
+      cameraActive: false,
+      handDetected: false,
+      handNormX: 0.5,
+      handNormY: 0.5,
+      handScreenX: 0,
+      handScreenY: 0,
+      isOpenPalm: false,
+      landmarks: null,
+      targetedIndex: -1,
+      dwellStartTime: 0,
+      dwellProgress: 0 // 0 to 100
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ==================== 7. LOADING & START MODAL FLOW ====================
+    function runLoadingSequence() {
+      const loadCharsEl = document.getElementById('loading-characters');
+      const keys = ['GEMBIRA', 'SEDIH', 'TAKUT', 'MARAH', 'TERKEJUT'];
+      loadCharsEl.innerHTML = keys.map(k => renderCharacterSVG(k, 'w-14 h-14 sm:w-20 sm:h-20', true)).join('');
+
+      const steps = [
+        { pct: 25, text: 'Menyediakan dunia emosi...' },
+        { pct: 55, text: 'Menyediakan cabaran sosioemosi...' },
+        { pct: 85, text: 'Mengaktifkan pembimbing AI LUNA...' },
+        { pct: 100, text: 'Sedia untuk mengembara!' }
+      ];
+
+      let idx = 0;
+      const barFill = document.getElementById('loading-bar-fill');
+      const pctText = document.getElementById('loading-percent');
+      const statusText = document.getElementById('loading-status-text');
+
+      const interval = setInterval(() => {
+        if (idx < steps.length) {
+          barFill.style.width = steps[idx].pct + '%';
+          pctText.textContent = steps[idx].pct + '%';
+          statusText.textContent = steps[idx].text;
+          idx++;
+        } else {
+          clearInterval(interval);
+          setTimeout(() => {
+            document.getElementById('modal-loading').classList.add('hidden');
+            showStartModal();
+          }, 400);
+        }
+      }, 380);
+    }
+
+    function populateStartCharacters() {
+      const row = document.getElementById('start-characters-row');
+      const keys = ['GEMBIRA', 'SEDIH', 'TAKUT', 'MARAH', 'TERKEJUT'];
+      row.innerHTML = keys.map(k => {
+        const em = EMOTIONS[k];
+        return `
+          <div class="glass-card-soft rounded-2xl p-2 flex flex-col items-center gap-1 shadow-sm">
+            ${renderCharacterSVG(k, 'w-12 h-12 sm:w-16 sm:h-16', true)}
+            <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold ${em.badgeClass}">${em.name}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showStartModal() {
+      stopCameraStream();
+      faceStop();
+      hideAllModals();
+      document.getElementById('top-hud').classList.add('hidden');
+      document.getElementById('game-arena').classList.add('hidden');
+      document.getElementById('ai-luna-bar').classList.add('hidden');
+      document.getElementById('webcam-pip-box').classList.add('hidden');
+      document.getElementById('modal-start').classList.remove('hidden');
+    }
+
+    function hideAllModals() {
+      const modals = [
+        'modal-loading',
+        'modal-start',
+        'modal-stages',
+        'modal-camera-error',
+        'modal-stage-complete',
+        'modal-final-victory',
+        'modal-review'
+      ];
+      modals.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function handleStartGame(tryCamera = true) {
+      sfx.buttonClick();
+      startStage(1);
+    }
+
+    // ==================== 8. STAGE SELECTION & PROGRESSION ====================
+    function openStageModal() {
+      stopCameraStream();
+      faceStop();
+      sfx.buttonClick();
+      hideAllModals();
+      renderStageSelectionCards();
+      document.getElementById('modal-stages').classList.remove('hidden');
+    }
+
+    function openStageModalFromVictory() {
+      sfx.buttonClick();
+      openStageModal();
+    }
+
+    function renderStageSelectionCards() {
+      const container = document.getElementById('stage-cards-container');
+      const stagesInfo = [
+        {
+          num: 1,
+          level: 'EASY',
+          title: 'KENALI EMOSI',
+          desc: 'Tiru ekspresi karakter. Kamera akan mengesan wajah kamu.',
+          icon: '😊😢😨😠😲',
+          color: 'from-emerald-400 to-teal-500',
+          border: 'border-emerald-300'
+        },
+        {
+          num: 2,
+          level: 'MEDIUM',
+          title: 'FAHAMI SITUASI',
+          desc: 'Kenal pasti perasaan berdasarkan situasi harian.',
+          icon: '🎁⛈️🧸✏️🎊',
+          color: 'from-sky-400 to-indigo-500',
+          border: 'border-sky-300'
+        },
+        {
+          num: 3,
+          level: 'HARD',
+          title: 'URUSKAN EMOSI',
+          desc: 'Pilih tindakan yang sesuai untuk menguruskan emosi.',
+          icon: '🌬️🤝🤗🌟🧘',
+          color: 'from-purple-400 to-pink-500',
+          border: 'border-purple-300'
+        }
+      ];
+
+      container.innerHTML = stagesInfo.map(st => {
+        const unlocked = gameState.unlockedStages.includes(st.num);
+        const completed = gameState.completedStages.includes(st.num);
+        const stars = gameState.stageStars[st.num] || 0;
+
+        return `
+          <div class="glass-card-soft rounded-3xl p-5 border-2 ${unlocked ? st.border : 'border-slate-300 opacity-75'} flex flex-col items-center justify-between gap-3 text-center transition">
+            <div class="w-full flex items-center justify-between text-xs font-extrabold">
+              <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">STAGE ${st.num} • ${st.level}</span>
+              <span>${completed ? '✅ SELESAI' : (unlocked ? '🔓 DIBUKA' : '🔒 TERKUNCI')}</span>
+            </div>
+            <div class="text-2xl sm:text-3xl my-1">${st.icon}</div>
+            <div>
+              <h3 class="font-title font-extrabold text-xl text-slate-800">${st.title}</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">${st.desc}</p>
+            </div>
+            <div class="text-sm font-extrabold text-amber-500">
+              ${'⭐'.repeat(stars)}${'☆'.repeat(5 - stars)}
+            </div>
+            ${unlocked
+              ? `<button onclick="selectAndStartStage(${st.num})" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r ${st.color} text-white font-title font-extrabold text-base cursor-pointer">
+                   ${completed ? '🔁 MAIN SEMULA STAGE ' + st.num : '▶️ MULA STAGE ' + st.num}
+                 </button>`
+              : `<button disabled class="w-full py-3 rounded-2xl bg-slate-200 text-slate-500 font-title font-bold text-sm cursor-not-allowed">
+                   🔒 Selesaikan Stage ${st.num - 1} Dahulu
+                 </button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAndStartStage(stageNum) {
+      sfx.buttonClick();
+      if (!gameState.unlockedStages.includes(stageNum)) return;
+      startStage(stageNum);
+    }
+
+    function startStage(stageNum) {
+      hideAllModals();
+      gameState.currentStage = stageNum;
+      gameState.stageQuestions = shuffleArray(QUESTION_BANK[stageNum]);
+      gameState.currentQuestionIndex = 0;
+      gameState.attemptsOnCurrent = 0;
+      gameState.isTransitioning = false;
+
+      // Reset stage-specific score for clean replay
+      gameState.stageScores[stageNum] = 0;
+      gameState.stageStars[stageNum] = 0;
+      gameState.stageCorrectFirstTry[stageNum] = 0;
+      gameState.correct = gameState.correct || {};
+      gameState.correct[stageNum] = 0;
+      recalculateTotals();
+
+      document.getElementById('top-hud').classList.remove('hidden');
+      document.getElementById('game-arena').classList.remove('hidden');
+      document.getElementById('ai-luna-bar').classList.remove('hidden');
+      if (gameState.cameraActive) {
+        document.getElementById('webcam-pip-box').classList.remove('hidden');
+      }
+
+      updateHUD();
+      renderCurrentQuestion();
+    }
+
+    function recalculateTotals() {
+      gameState.totalScore = (gameState.stageScores[1] || 0) + (gameState.stageScores[2] || 0) + (gameState.stageScores[3] || 0);
+    }
+
+    function getTotalStars() {
+      return (gameState.stageStars[1] || 0) + (gameState.stageStars[2] || 0) + (gameState.stageStars[3] || 0);
+    }
+
+    function updateHUD() {
+      const stageLabels = {
+        1: 'STAGE 1 • EASY',
+        2: 'STAGE 2 • MEDIUM',
+        3: 'STAGE 3 • HARD'
+      };
+      const pillLabels = {
+        1: 'STAGE 1 — EASY • KENALI EMOSI',
+        2: 'STAGE 2 — MEDIUM • FAHAMI SITUASI',
+        3: 'STAGE 3 — HARD • URUSKAN EMOSI'
+      };
+
+      document.getElementById('hud-stage-badge').textContent = stageLabels[gameState.currentStage];
+      document.getElementById('stage-level-pill').textContent = pillLabels[gameState.currentStage];
+
+      const qNum = Math.min(gameState.currentQuestionIndex + 1, 5);
+      document.getElementById('hud-progress-text').textContent = `0${qNum} / 05`;
+
+      const dotsContainer = document.getElementById('hud-progress-dots');
+      dotsContainer.innerHTML = [0, 1, 2, 3, 4].map(i => {
+        if (i < gameState.currentQuestionIndex) {
+          return `<span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-emerald-400 border-2 border-emerald-600 shadow-sm"></span>`;
+        } else if (i === gameState.currentQuestionIndex) {
+          return `<span class="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-amber-400 border-2 border-amber-600 scale-110"></span>`;
+        }
+        return `<span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-indigo-100 border-2 border-indigo-300"></span>`;
+      }).join('');
+
+      document.getElementById('hud-score').textContent = String(gameState.totalScore).padStart(4, '0');
+      document.getElementById('hud-stars').textContent = `${getTotalStars()} / 15`;
+    }
+
+    // ==================== 9. QUESTION RENDERING & ANSWER CHECKING ====================
+    function renderCurrentQuestion() {
+      const q = gameState.stageQuestions[gameState.currentQuestionIndex];
+      if (!q) return;
+
+      gameState.attemptsOnCurrent = 0;
+      gameState.isTransitioning = false;
+      gameState.targetedIndex = -1;
+      gameState.dwellStartTime = 0;
+      gameState.dwellProgress = 0;
+      faceStop();
+      if (gameState.currentStage === 1) { if (gameState.cameraActive) stopCameraStream(); }
+      else initCameraAndHands();
+      document.body.classList.toggle('face-stage', gameState.currentStage === 1);
+
+      const feedbackBanner = document.getElementById('feedback-banner');
+      feedbackBanner.classList.add('hidden');
+      feedbackBanner.innerHTML = '';
+
+      document.getElementById('question-text').textContent = q.prompt;
+      lunaSpeak(gameState.currentStage > 1 && gameState.currentQuestionIndex === 0 ? 'Angkat tangan kamu dan gunakan jari telunjuk untuk memilih jawapan! ' + q.lunaIntro : q.lunaIntro, true, 'instruction');
+
+      const visualArea = document.getElementById('visual-stage-area');
+      if (gameState.currentStage > 1 && gameState.currentQuestionIndex === 0) {
+        setTimeout(() => {
+          const v = document.getElementById('visual-stage-area');
+          if (v) v.insertAdjacentHTML('afterbegin', '<div class="px-4 py-1 rounded-full bg-white/90 border-2 border-indigo-200 font-bold text-sm text-indigo-700 shadow">☝️ <span class="guide-finger">👉</span> Gerakkan jari telunjuk ke kad jawapan</div>');
+        }, 0);
+      }
+      const answersGrid = document.getElementById('answers-grid');
+
+      if (gameState.currentStage === 1) {
+        renderFaceChallenge(q, visualArea, answersGrid);
+      } else if (gameState.currentStage === 2) {
+        visualArea.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+            ${renderSituationSVG(q.scene)}
+          </div>
+        `;
+        answersGrid.className = 'w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 mt-1';
+        answersGrid.innerHTML = q.options.map((optKey, idx) => {
+          const em = EMOTIONS[optKey];
+          return `
+            <button type="button" data-answer="${optKey}" data-index="${idx}" onclick="submitAnswer('${optKey}', ${idx})"
+              class="answer-card btn-3d rounded-3xl p-3 sm:p-3.5 border-4 ${em.bgClass} flex flex-col items-center justify-center gap-1 min-h-[102px] sm:min-h-[118px]">
+              <div class="dwell-ring hidden absolute top-2 right-2 w-7 h-7 rounded-full bg-amber-400 text-slate-900 font-extrabold text-[10px] flex items-center justify-center shadow">0%</div>
+              <span class="text-2xl sm:text-3xl">${getEmotionEmoji(optKey)}</span>
+              <span class="font-title font-extrabold text-base sm:text-lg tracking-wide">${em.name}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        // STAGE 3: HARD (Action Choices)
+        visualArea.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            ${renderSituationSVG(q.scene)}
+            <div class="flex flex-col items-center bg-white/80 px-4 py-2.5 rounded-2xl border-2 border-purple-200">
+              ${renderCharacterSVG(q.emotion, 'w-20 h-20 sm:w-24 sm:h-24', true)}
+              <span class="mt-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${EMOTIONS[q.emotion].badgeClass}">
+                Emosi: ${EMOTIONS[q.emotion].name}
+              </span>
+            </div>
+          </div>
+        `;
+        answersGrid.className = 'w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1 max-w-4xl';
+        answersGrid.innerHTML = q.choices.map((ch, idx) => `
+          <button type="button" data-answer="${ch.id}" data-index="${idx}" onclick="submitAnswer('${ch.id}', ${idx})"
+            class="answer-card btn-3d rounded-3xl p-3.5 sm:p-4 border-4 bg-white/95 border-indigo-200 hover:border-indigo-400 text-left flex items-center gap-3 min-h-[76px]">
+            <div class="dwell-ring hidden absolute top-2 right-2 w-7 h-7 rounded-full bg-amber-400 text-slate-900 font-extrabold text-[10px] flex items-center justify-center shadow">0%</div>
+            <span class="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-100 text-indigo-800 font-title font-extrabold text-lg flex items-center justify-center">
+              ${ch.icon}
+            </span>
+            <span class="font-bold text-sm sm:text-base text-slate-800 leading-snug">
+              <strong class="text-indigo-700">${ch.id}.</strong> ${ch.text}
+            </span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function getEmotionEmoji(key) {
+      const map = { GEMBIRA: '😄', SEDIH: '😢', TAKUT: '😨', MARAH: '😠', TERKEJUT: '😲' };
+      return map[key] || '😊';
+    }
+
+    function submitAnswer(selectedVal, cardIdx) {
+      if (gameState.isTransitioning) return;
+
+      const q = gameState.stageQuestions[gameState.currentQuestionIndex];
+      const isStage3 = gameState.currentStage === 3;
+      const correctVal = isStage3 ? q.correctId : q.emotion;
+      const isCorrect = selectedVal === correctVal;
+
+      const cards = document.querySelectorAll('#answers-grid .answer-card');
+      const chosenCard = cards[cardIdx];
+      const feedbackBanner = document.getElementById('feedback-banner');
+
+      if (isCorrect) {
+        gameState.isTransitioning = true;
+        sfx.correctAnswer();
+        sfx.starReward();
+
+        // Points based on attempt
+        let earned = 100;
+        if (gameState.attemptsOnCurrent === 1) earned = 70;
+        else if (gameState.attemptsOnCurrent >= 2) earned = 50;
+
+        gameState.stageScores[gameState.currentStage] += earned;
+        gameState.stageStars[gameState.currentStage] = Math.min(5, gameState.stageStars[gameState.currentStage] + 1);
+        if (gameState.attemptsOnCurrent === 0) {
+          gameState.stageCorrectFirstTry[gameState.currentStage] += 1;
+        }
+        gameState.answeredIds.add(q.id);
+        gameState.correct[gameState.currentStage]++;
+        recalculateTotals();
+        updateHUD();
+
+        if (chosenCard) {
+          chosenCard.classList.remove('targeted');
+          chosenCard.classList.add('correct-glow');
+          const rect = chosenCard.getBoundingClientRect();
+          spawnBurstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 28);
+        } else {
+          spawnBurstParticles(window.innerWidth / 2, window.innerHeight / 2, 28);
+        }
+
+        feedbackBanner.className = 'w-full max-w-3xl rounded-2xl px-4 py-3 text-center font-extrabold text-sm sm:text-base bg-emerald-100 border-2 border-emerald-400 text-emerald-900 shadow-sm';
+        feedbackBanner.innerHTML = `🌟 HEBAT! JAWAPAN BETUL! (+${earned} Mata) — ${q.correctFeedback}`;
+        feedbackBanner.classList.remove('hidden');
+
+        lunaSpeak(q.correctFeedback, true, 'excited');
+
+        setTimeout(() => {
+          gameState.currentQuestionIndex++;
+          if (gameState.currentQuestionIndex < gameState.stageQuestions.length) {
+            updateHUD();
+            renderCurrentQuestion();
+          } else {
+            completeCurrentStage();
+          }
+        }, 2600);
+      } else {
+        // Gentle non-punitive retry
+        gameState.attemptsOnCurrent++;
+        sfx.wrongAnswer();
+        sfx.encouragementSound();
+
+        if (chosenCard) {
+          chosenCard.classList.remove('targeted');
+          chosenCard.classList.add('wrong-dim', 'anim-wrong-soft');
+          setTimeout(() => chosenCard.classList.remove('anim-wrong-soft'), 500);
+        }
+
+        feedbackBanner.className = 'w-full max-w-3xl rounded-2xl px-4 py-2.5 text-center font-bold text-sm sm:text-base bg-amber-100 border-2 border-amber-400 text-amber-900';
+        feedbackBanner.innerHTML = `💛 Tidak mengapa! Mari cuba sekali lagi. ${q.wrongHint}`;
+        feedbackBanner.classList.remove('hidden');
+
+        lunaSpeak(`Tidak mengapa, cuba sekali lagi! ${q.wrongHint}`, true, 'gentle');
+
+        // Reset dwell so player can target again cleanly
+        gameState.dwellStartTime = 0;
+        gameState.dwellProgress = 0;
+      }
+    }
+
+
+    // ==================== STAGE 1: PENGESANAN EKSPRESI WAJAH ====================
+    // Laraskan di sini. PASS lebih rendah = lebih mudah lulus.
+    const PASS = 0.65, HOLD_MS = 1500, SMOOTH = 0.3, TRY_MS = 15000;
+    const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const face = { running: false, token: 0, model: null };
+    const FACE_TASK = {
+      GEMBIRA: ['Jom buat muka gembira seperti HAPPY!', 'Bagus! Cuba senyum sedikit lagi.', 'Senyum lebar dan buka sedikit mulut.'],
+      SEDIH: ['Jom buat muka sedih seperti SAD!', 'Cuba turunkan hujung mulut ke bawah.', 'Mulut melengkung ke bawah, kening tengah naik.'],
+      TAKUT: ['Jom buat muka takut seperti SCARED!', 'Cuba buka mata lebih luas.', 'Mata luas, kening naik, mulut terbuka sikit.'],
+      MARAH: ['Jom buat muka marah seperti ANGRY!', 'Cuba kerutkan kening untuk menunjukkan wajah marah.', 'Kerutkan kening dan rapatkan bibir.'],
+      TERKEJUT: ['Jom buat muka terkejut seperti SURPRISED!', 'Cuba bentuk mulut seperti huruf O.', 'Mata luas, kening naik, mulut bulat O.']
+    };
+
+    // Gabungan beberapa blendshape bagi setiap ekspresi: [nilai, sasaran, pemberat]
+    function expressionScore(key, c) {
+      const m = n => ((c[n + 'Left'] || 0) + (c[n + 'Right'] || 0)) / 2;
+      const v = n => c[n] || 0;
+      const smile = m('mouthSmile'), brow = v('browInnerUp'), jaw = v('jawOpen'), wide = m('eyeWide');
+      const f = {
+        GEMBIRA: [[smile, .5, .8], [m('cheekSquint'), .25, .05], [jaw, .12, .15]],
+        SEDIH: [[Math.max(m('mouthFrown'), v('mouthShrugLower') * .6), .2, .65], [brow, .35, .35]],
+        TAKUT: [[wide, .25, .4], [brow, .4, .35], [Math.max(jaw, m('mouthStretch')), .15, .25]],
+        MARAH: [[m('browDown'), .4, .7], [m('mouthPress'), .25, .15], [m('eyeSquint'), .35, .15]],
+        TERKEJUT: [[jaw, .4, .45], [Math.max(brow, m('browOuterUp')), .4, .35], [wide, .2, .1], [v('mouthFunnel'), .2, .1]]
+      }[key];
+      let score = f.reduce((t, [val, goal, w]) => t + Math.min(1, val / goal) * w, 0);
+      if (f[0][0] < f[0][1] * .5) score *= .6;           // ciri utama mesti ada
+      if ((key === 'SEDIH' || key === 'MARAH') && smile > .35) score *= .4;
+      return score;
+    }
+
+    function renderFaceChallenge(q, visual, grid) {
+      const em = EMOTIONS[q.emotion], t = FACE_TASK[q.emotion];
+      const no = gameState.currentQuestionIndex + 1;
+      document.getElementById('question-text').textContent = `CABARAN ${no}: ${t[0]}`;
+      lunaSpeak(t[0], true, 'instruction');
+      visual.innerHTML = `
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+          <div class="rounded-3xl bg-white/85 border-2 border-indigo-100 shadow-md p-4 flex flex-col items-center justify-center gap-2 text-center">
+            ${renderCharacterSVG(q.emotion, 'w-32 h-32 sm:w-44 sm:h-44', true)}
+            <span class="px-3 py-1 rounded-full font-extrabold ${em.badgeClass}">${em.name} — ${em.en}</span>
+            <p class="text-sm font-bold text-slate-600">${t[2]}</p>
+          </div>
+          <div class="rounded-3xl border-4 p-2 ${em.bgClass} flex flex-col gap-2 text-center">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-800 aspect-[4/3]" style="transform:scaleX(-1)">
+              <video id="face-video" class="w-full h-full object-cover" playsinline autoplay muted></video>
+              <canvas id="face-canvas" class="absolute inset-0 w-full h-full"></canvas>
+              <div class="absolute inset-y-[10%] inset-x-[25%] border-4 border-dashed border-white/70 rounded-[50%]"></div>
+            </div>
+            <div id="face-status" class="font-extrabold text-sm">Menyediakan kamera...</div>
+            <div class="font-extrabold text-xs">SASARAN EMOSI: ${em.name}</div>
+            <div class="h-5 rounded-full bg-white overflow-hidden"><div id="face-meter" class="h-full bg-emerald-500" style="width:0%"></div></div>
+            <div id="face-pct" class="font-fredoka font-bold">0%</div>
+            <div class="text-xs font-bold">Letak muka dalam bulatan dan tahan 1.5 saat</div>
+          </div>
+        </div>`;
+      grid.className = 'w-full flex flex-wrap justify-center gap-3';
+      const btn = (fn, label) => `<button type="button" onclick="${fn}" class="btn-3d px-5 py-3 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-title font-bold">${label}</button>`;
+      grid.innerHTML = btn('faceRetry()', '🔁 CUBA LAGI') + btn('faceRepeat()', '💬 ULANG ARAHAN') + btn('faceSkip()', '⏭️ LANGKAU');
+      startFace(q);
+    }
+
+    async function startFace(q) {
+      const token = ++face.token;
+      face.running = true;
+      const say = txt => { const el = document.getElementById('face-status'); if (el && token === face.token) el.textContent = txt; };
+      try {
+        if (!mediaStream) {
+          const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
+          if (token !== face.token) { s.getTracks().forEach(x => x.stop()); return; }
+          mediaStream = s;
+        }
+        const video = document.getElementById('face-video');
+        video.srcObject = mediaStream;
+        await video.play();
+        say('Memuatkan pengesan wajah...');
+        if (!face.model) {
+          face.model = (async () => {
+            const vision = await import(MP + '/vision_bundle.mjs');
+            const files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+            return vision.FaceLandmarker.createFromOptions(files, {
+              baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task' },
+              runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true
+            });
+          })();
+        }
+        const model = await face.model;
+        if (token !== face.token) return;
+
+        const canvas = document.getElementById('face-canvas'), ctx = canvas.getContext('2d');
+        const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        let smooth = 0, held = 0, seen = 0, last = performance.now(), frame = 0, dark = false;
+
+        const loop = () => {
+          if (token !== face.token || !mediaStream) return;
+          const now = performance.now(), dt = Math.min(200, now - last);
+          last = now;
+          if (video.readyState >= 2 && !gameState.isTransitioning) {
+            if (frame++ % 30 === 0) {
+              probe.drawImage(video, 0, 0, 16, 12);
+              const d = probe.getImageData(0, 0, 16, 12).data;
+              let sum = 0;
+              for (let i = 0; i < d.length; i += 4) sum += (d[i] + d[i + 1] + d[i + 2]) / 3;
+              dark = sum / 192 < 55;
+            }
+            const r = model.detectForVideo(video, now);
+            const pts = r.faceLandmarks && r.faceLandmarks[0];
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            if (pts && r.faceBlendshapes[0]) {
+              const c = {};
+              r.faceBlendshapes[0].categories.forEach(x => c[x.categoryName] = x.score);
+              smooth += (expressionScore(q.emotion, c) - smooth) * SMOOTH;
+              held = smooth >= PASS ? held + dt : Math.max(0, held - dt);
+              seen += dt;
+              const xs = pts.map(p => p.x * canvas.width), ys = pts.map(p => p.y * canvas.height);
+              const x = Math.min(...xs), y = Math.min(...ys);
+              ctx.strokeStyle = smooth >= PASS ? '#10B981' : '#FACC15';
+              ctx.lineWidth = 6;
+              ctx.strokeRect(x, y, Math.max(...xs) - x, Math.max(...ys) - y);
+              say(smooth >= PASS ? 'Ya! Tahan ekspresi itu...' : (dark ? 'Cuba berada di tempat yang lebih terang.' : (smooth >= .4 ? 'Ekspresi hampir tepat! ' : 'Sedang mengesan... ') + FACE_TASK[q.emotion][1]));
+              // Percubaan hanya dikira apabila wajah kelihatan
+              if (seen > TRY_MS && held === 0) { gameState.attemptsOnCurrent++; seen = 0; lunaSpeak(FACE_TASK[q.emotion][1], true, 'gentle'); }
+            } else {
+              held = 0; smooth = 0;
+              say(dark ? 'Cuba berada di tempat yang lebih terang.' : 'Pastikan wajah berada di hadapan kamera.');
+            }
+            const pct = Math.min(100, Math.round(held / HOLD_MS * 100));
+            document.getElementById('face-meter').style.width = pct + '%';
+            document.getElementById('face-pct').textContent = pct + '%';
+            if (pct >= 100) return faceSuccess();
+          }
+          requestAnimationFrame(loop);
+        };
+        loop();
+      } catch (e) {
+        if (token !== face.token) return;
+        face.model = null;
+        stopCameraStream();
+        faceFallback(!window.isSecureContext ? 'Kamera perlukan sambungan HTTPS atau localhost.' : e.name === 'NotAllowedError' ? 'Kebenaran kamera tidak diberikan.' : 'Kamera atau pengesan wajah tidak dapat digunakan.');
+      }
+    }
+
+    function faceFallback(reason) {
+      face.running = false;
+      const el = document.getElementById('face-status');
+      if (!el) return;
+      el.innerHTML = `${reason} Buat muka itu di hadapan cikgu, kemudian tekan butang.<br><button type="button" onclick="faceSuccess()" class="btn-3d mt-2 px-5 py-3 rounded-2xl bg-emerald-500 text-white font-title font-bold">✅ SAYA DAH TUNJUKKAN</button> <button type="button" onclick="faceRetry()" class="btn-3d mt-2 px-5 py-3 rounded-2xl bg-white font-title font-bold">🔄 CUBA SEMULA KAMERA</button>`;
+    }
+
+    function faceStop() { face.token++; face.running = false; }
+
+    function faceSuccess() {
+      if (gameState.isTransitioning) return;
+      const q = gameState.stageQuestions[gameState.currentQuestionIndex];
+      faceStop();
+      const msg = `TAHNIAH! KAMU BERJAYA MENUNJUKKAN WAJAH ${q.emotion}!`;
+      // Guna sistem skor, bintang dan peralihan asal
+      const original = q.correctFeedback;
+      q.correctFeedback = msg;
+      submitAnswer(q.emotion, -1);
+      q.correctFeedback = original;
+      document.getElementById('feedback-banner').insertAdjacentHTML('afterbegin', '<div>🏅 EKSPRESI SEPADAN!</div>');
+    }
+
+    function faceRetry() {
+      if (gameState.isTransitioning) return;
+      gameState.attemptsOnCurrent++;
+      faceStop();
+      startFace(gameState.stageQuestions[gameState.currentQuestionIndex]);
+    }
+
+    function faceRepeat() {
+      const q = gameState.stageQuestions[gameState.currentQuestionIndex];
+      lunaSpeak(`${FACE_TASK[q.emotion][0]} ${FACE_TASK[q.emotion][2]}`, true, 'instruction');
+    }
+
+    function faceSkip() {
+      if (gameState.isTransitioning) return;
+      faceStop();
+      gameState.currentQuestionIndex++;
+      if (gameState.currentQuestionIndex < gameState.stageQuestions.length) { updateHUD(); renderCurrentQuestion(); }
+      else completeCurrentStage();
+    }
+
+    // ==================== 10. STAGE COMPLETE & FINAL VICTORY ====================
+    function completeCurrentStage() {
+      stopCameraStream();
+      faceStop();
+      const st = gameState.currentStage;
+      if (!gameState.completedStages.includes(st)) {
+        gameState.completedStages.push(st);
+      }
+      if (st < 3 && !gameState.unlockedStages.includes(st + 1)) {
+        gameState.unlockedStages.push(st + 1);
+      }
+
+      updateHUD();
+      spawnBurstParticles(window.innerWidth * 0.5, window.innerHeight * 0.35, 55);
+
+      if (st < 3) {
+        sfx.stageComplete();
+        const msgs = {
+          1: 'Syabas! Kamu berjaya mengenali lima jenis emosi!',
+          2: 'Hebat! Kamu semakin pandai memahami perasaan dalam situasi harian!'
+        };
+        document.getElementById('stage-complete-title').textContent = `STAGE ${st} COMPLETE!`;
+        document.getElementById('stage-complete-msg').textContent = `"${msgs[st]}"`;
+        document.getElementById('stage-complete-score').textContent = gameState.stageScores[st];
+        document.getElementById('stage-complete-correct').textContent = `${gameState.correct[st]} / 5`;
+
+        const keys = ['GEMBIRA', 'SEDIH', 'TAKUT', 'MARAH', 'TERKEJUT'];
+        document.getElementById('stage-complete-chars').innerHTML = keys.map(k => renderCharacterSVG(k, 'w-12 h-12 sm:w-14 sm:h-14', true)).join('');
+
+        const starsEarned = gameState.stageStars[st];
+        document.getElementById('stage-complete-stars').innerHTML = Array.from({ length: 5 }, (_, i) =>
+          `<span class="inline-block anim-star-pop" style="animation-delay:${i * 0.12}s">${i < starsEarned ? '⭐' : '☆'}</span>`
+        ).join('');
+
+        document.getElementById('btn-next-stage').textContent = `TERUSKAN KE STAGE ${st + 1} ➡️`;
+        document.getElementById('modal-stage-complete').classList.remove('hidden');
+        lunaSpeak(`Jom teruskan ke cabaran seterusnya! Stage ${st + 1} sudah dibuka!`, true, 'excited');
+      } else {
+        showFinalVictoryModal();
+      }
+    }
+
+    function proceedToNextStage() {
+      sfx.buttonClick();
+      const nextSt = Math.min(3, gameState.currentStage + 1);
+      startStage(nextSt);
+    }
+
+    function replayCurrentStage() {
+      sfx.buttonClick();
+      startStage(gameState.currentStage);
+    }
+
+    function showFinalVictoryModal() {
+      sfx.missionComplete();
+      hideAllModals();
+      spawnBurstParticles(window.innerWidth * 0.3, window.innerHeight * 0.3, 45);
+      spawnBurstParticles(window.innerWidth * 0.7, window.innerHeight * 0.3, 45);
+
+      const totalScore = gameState.totalScore;
+      const totalStars = getTotalStars();
+
+      document.getElementById('final-score-val').textContent = totalScore;
+      document.getElementById('final-answered').textContent = Object.values(gameState.correct).reduce((a, b) => a + b, 0) + ' / 15';
+      document.getElementById('final-stars-val').textContent = `⭐ ${totalStars} / 15`;
+
+      let medal = '🥉 Bintang Gangsa';
+      if (totalScore >= 1350) medal = '🥇 Bintang Emas';
+      else if (totalScore >= 1050) medal = '🥈 Bintang Perak';
+      document.getElementById('final-medal-badge').textContent = medal;
+
+      const keys = ['GEMBIRA', 'SEDIH', 'TAKUT', 'MARAH', 'TERKEJUT'];
+      document.getElementById('final-victory-chars').innerHTML = keys.map(k => renderCharacterSVG(k, 'w-14 h-14 sm:w-18 sm:h-18', true)).join('');
+
+      // Populate Section A Learning Summary
+      document.getElementById('summary-emotions-grid').innerHTML = keys.map(k => {
+        const em = EMOTIONS[k];
+        return `
+          <div class="rounded-2xl p-3 border-2 ${em.bgClass} flex flex-col items-center text-center gap-1.5">
+            ${renderCharacterSVG(k, 'w-14 h-14', false)}
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${em.badgeClass}">${em.name}</span>
+            <p class="text-[11px] font-bold leading-snug"><strong>Ekspresi:</strong> ${em.traits}</p>
+            <p class="text-[11px] font-semibold opacity-90"><strong>Contoh:</strong> ${em.example}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-final-victory').classList.remove('hidden');
+      lunaSpeak('Hebat! Awak telah berjaya menyelesaikan semua misi Emotion Quest. Sekarang awak lebih mengenali emosi dan tahu cara menguruskannya. Teruskan menjadi wira emosi!', true, 'excited');
+    }
+
+    // ==================== 11. POST-GAME BUTTONS & REVIEW MODAL ====================
+    function resetFullGame() {
+      sfx.buttonClick();
+      gameState.unlockedStages = [1];
+      gameState.completedStages = [];
+      gameState.stageScores = { 1: 0, 2: 0, 3: 0 };
+      gameState.stageStars = { 1: 0, 2: 0, 3: 0 };
+      gameState.stageCorrectFirstTry = { 1: 0, 2: 0, 3: 0 };
+      gameState.answeredIds.clear();
+      recalculateTotals();
+      startStage(1);
+    }
+
+    function returnToMainMenu() {
+      sfx.buttonClick();
+      showStartModal();
+    }
+
+    function openEmotionReviewModal() {
+      sfx.buttonClick();
+      const keys = ['GEMBIRA', 'SEDIH', 'TAKUT', 'MARAH', 'TERKEJUT'];
+      document.getElementById('review-cards-list').innerHTML = keys.map(k => {
+        const em = EMOTIONS[k];
+        return `
+          <div onclick="inspectReviewEmotion('${k}')" class="cursor-pointer rounded-3xl p-4 border-4 ${em.bgClass} hover:scale-[1.02] transition flex flex-col items-center text-center gap-2 shadow-sm">
+            ${renderCharacterSVG(k, 'w-20 h-20', true)}
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${em.badgeClass}">${em.name} (${em.en})</span>
+            <p class="text-xs font-bold">${em.traits}</p>
+            <p class="text-xs font-semibold opacity-85">Contoh: ${em.example}</p>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('modal-review').classList.remove('hidden');
+    }
+
+    function inspectReviewEmotion(key) {
+      sfx.happySound();
+      const em = EMOTIONS[key];
+      lunaSpeak(`${em.name}: ${em.desc} Contoh situasi: ${em.example}`, true, 'instruction');
+    }
+
+    function closeEmotionReviewModal() {
+      sfx.buttonClick();
+      document.getElementById('modal-review').classList.add('hidden');
+    }
+
+    // ==================== 12. MEDIAPIPE HANDS & CAMERA AR ENGINE ====================
+    let mpHands = null;
+    let mpCamera = null;
+    let mediaStream = null;
+    const videoEl = document.getElementById('webcam-video');
+    const pipCanvas = document.getElementById('pip-canvas');
+    const pipCtx = pipCanvas.getContext('2d');
+
+    async function initCameraAndHands() {
+      if (gameState.cameraActive) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        enableMouseModeUI();
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480, facingMode: 'user' },
+          audio: false
+        });
+        // Pemain sudah keluar dari Stage 2/3 semasa menunggu kebenaran
+        if (gameState.currentStage === 1 || document.getElementById('game-arena').classList.contains('hidden')) {
+          stopCameraStream();
+          return;
+        }
+        videoEl.srcObject = mediaStream;
+        await videoEl.play();
+
+        if (typeof Hands === 'undefined') {
+          throw new Error('MediaPipe Hands library unavailable');
+        }
+
+        mpHands = new Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        mpHands.setOptions({
+          maxNumHands: 1,
+          modelComplexity: 1,
+          minDetectionConfidence: 0.65,
+          minTrackingConfidence: 0.6
+        });
+
+        mpHands.onResults(onHandResults);
+
+        gameState.cameraActive = true;
+        updateCameraStatusUI(true);
+
+        const processFrame = async () => {
+          if (!gameState.cameraActive) return;
+          if (videoEl.readyState >= 2 && mpHands) {
+            try {
+              await mpHands.send({ image: videoEl });
+            } catch (err) {
+              // Ignore transient frame errors
+            }
+          }
+          if (gameState.cameraActive) {
+            requestAnimationFrame(processFrame);
+          }
+        };
+        requestAnimationFrame(processFrame);
+      } catch (err) {
+        stopCameraStream();
+        enableMouseModeUI();
+        document.getElementById('modal-camera-error').classList.remove('hidden');
+      }
+    }
+
+    function stopCameraStream() {
+      gameState.cameraActive = false;
+      gameState.handDetected = false;
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      videoEl.srcObject = null;
+      document.getElementById('webcam-pip-box').classList.add('hidden');
+      updateCameraStatusUI(false);
+    }
+
+    function toggleCameraMode() {
+      if (gameState.currentStage === 1 && !document.getElementById('game-arena').classList.contains('hidden')) {
+        if (face.running) { faceStop(); stopCameraStream(); faceFallback('Kamera dimatikan.'); }
+        else renderCurrentQuestion();
+        return;
+      }
+      if (gameState.cameraActive) {
+        stopCameraStream();
+        lunaSpeak('Mod tetikus dan sentuhan diaktifkan. Klik atau sentuh kad jawapan untuk memilih!', true, 'instruction');
+      } else {
+        initCameraAndHands();
+      }
+    }
+
+    function retryCameraAccess() {
+      sfx.buttonClick();
+      document.getElementById('modal-camera-error').classList.add('hidden');
+      initCameraAndHands();
+    }
+
+    function useMouseFallback() {
+      sfx.buttonClick();
+      document.getElementById('modal-camera-error').classList.add('hidden');
+      enableMouseModeUI();
+    }
+
+    function enableMouseModeUI() {
+      stopCameraStream();
+      updateCameraStatusUI(false);
+    }
+
+    function updateCameraStatusUI(active) {
+      const dot = document.getElementById('cam-status-dot');
+      const label = document.getElementById('cam-mode-label');
+      const pipBox = document.getElementById('webcam-pip-box');
+
+      if (active) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping';
+        label.textContent = 'Kamera AR Aktif';
+        if (!document.getElementById('game-arena').classList.contains('hidden')) {
+          pipBox.classList.remove('hidden');
+        }
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        label.textContent = 'Mod Tetikus';
+        pipBox.classList.add('hidden');
+      }
+    }
+
+    // Jari telunjuk dikira lurus jika hujungnya lebih jauh dari pergelangan berbanding sendi PIP
+    function detectOpenPalm(lm) {
+      const d = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y);
+      return d(8, 0) > d(6, 0) * 1.05;
+    }
+
+    function onHandResults(results) {
+      // Draw mini PiP camera feed
+      if (pipCanvas && videoEl.videoWidth) {
+        pipCanvas.width = 180;
+        pipCanvas.height = 135;
+        pipCtx.save();
+        pipCtx.scale(-1, 1);
+        pipCtx.drawImage(videoEl, -180, 0, 180, 135);
+        pipCtx.restore();
+      }
+
+      const badge = document.getElementById('pip-hand-badge');
+
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const lm = results.multiHandLandmarks[0];
+        gameState.handDetected = true;
+        gameState.landmarks = lm;
+        gameState.isOpenPalm = detectOpenPalm(lm);
+
+        // Mirror X coordinate for natural interaction; use palm center (landmark 9)
+        // Hujung jari telunjuk (landmark 8) sebagai penunjuk, dengan smoothing
+        const tip = lm[8], k = gameState.handSeen ? 0.35 : 1;
+        gameState.handNormX += ((1 - tip.x) - (gameState.handNormX || 0)) * k;
+        gameState.handNormY += (tip.y - (gameState.handNormY || 0)) * k;
+        gameState.handSeen = true;
+        gameState.handScreenX = gameState.handNormX * window.innerWidth;
+        gameState.handScreenY = gameState.handNormY * window.innerHeight;
+
+        if (badge) {
+          badge.textContent = gameState.isOpenPalm ? '☝️ JARI TELUNJUK' : '☝️ LURUSKAN JARI';
+          badge.className = gameState.isOpenPalm ? 'text-emerald-300' : 'text-amber-300';
+        }
+
+        evaluateHandTargeting();
+      } else {
+        gameState.handDetected = false;
+        gameState.handSeen = false;
+        gameState.landmarks = null;
+        gameState.isOpenPalm = false;
+        clearCardTargeting();
+        if (badge) {
+          badge.textContent = 'Angkat tangan ke kamera';
+          badge.className = 'text-amber-300';
+        }
+      }
+    }
+
+    function clearCardTargeting() {
+      gameState.targetedIndex = -1;
+      gameState.dwellStartTime = 0;
+      gameState.dwellProgress = 0;
+      document.querySelectorAll('#answers-grid .answer-card').forEach(card => {
+        card.classList.remove('targeted');
+        const ring = card.querySelector('.dwell-ring');
+        if (ring) ring.classList.add('hidden');
+      });
+    }
+
+    function evaluateHandTargeting() {
+      if (gameState.isTransitioning || document.getElementById('game-arena').classList.contains('hidden')) {
+        clearCardTargeting();
+        return;
+      }
+
+      const cards = Array.from(document.querySelectorAll('#answers-grid .answer-card'));
+      if (!cards.length) return;
+
+      let hitIndex = -1;
+      const hx = gameState.handScreenX;
+      const hy = gameState.handScreenY;
+
+      cards.forEach((card, idx) => {
+        const rect = card.getBoundingClientRect();
+        const pad = 16;
+        if (hx >= rect.left - pad && hx <= rect.right + pad && hy >= rect.top - pad && hy <= rect.bottom + pad) {
+          hitIndex = idx;
+        }
+      });
+
+      cards.forEach((card, idx) => {
+        const ring = card.querySelector('.dwell-ring');
+        if (idx === hitIndex && gameState.isOpenPalm) {
+          card.classList.add('targeted');
+          if (ring) ring.classList.remove('hidden');
+        } else {
+          card.classList.remove('targeted');
+          if (ring) ring.classList.add('hidden');
+        }
+      });
+
+      if (hitIndex !== -1 && gameState.isOpenPalm) {
+        if (gameState.targetedIndex !== hitIndex) {
+          gameState.targetedIndex = hitIndex;
+          gameState.dwellStartTime = performance.now();
+          gameState.dwellProgress = 0;
+        } else {
+          const elapsed = performance.now() - gameState.dwellStartTime;
+          const pct = Math.min(100, Math.round((elapsed / 1000) * 100));
+          gameState.dwellProgress = pct;
+
+          const activeCard = cards[hitIndex];
+          const ring = activeCard && activeCard.querySelector('.dwell-ring');
+          if (ring) ring.textContent = pct + '%';
+
+          if (pct >= 100) {
+            const answerVal = activeCard.getAttribute('data-answer');
+            clearCardTargeting();
+            submitAnswer(answerVal, hitIndex);
+          }
+        }
+      } else {
+        gameState.targetedIndex = -1;
+        gameState.dwellStartTime = 0;
+        gameState.dwellProgress = 0;
+      }
+    }
+
+    // ==================== 13. AR OVERLAY & PARTICLE CANVAS LOOP ====================
+    const arCanvas = document.getElementById('ar-canvas');
+    const arCtx = arCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeARCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      arCanvas.width = window.innerWidth * dpr;
+      arCanvas.height = window.innerHeight * dpr;
+      arCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeARCanvas);
+
+    function spawnBurstParticles(x, y, count = 24) {
+      const colors = ['#FACC15', '#F472B6', '#38BDF8', '#34D399', '#A78BFA', '#FB923C'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 2.5 + Math.random() * 5.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 5 + Math.random() * 6,
+          color: colors[i % colors.length],
+          alpha: 1,
+          life: 45 + Math.random() * 25
+        });
+      }
+    }
+
+    function renderARLoop() {
+      arCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      // Update & draw celebration particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= 1;
+        p.alpha = Math.max(0, p.life / 55);
+
+        arCtx.save();
+        arCtx.globalAlpha = p.alpha;
+        arCtx.fillStyle = p.color;
+        arCtx.beginPath();
+        arCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        arCtx.fill();
+        arCtx.restore();
+
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+
+      // Draw AR Hand Cursor & Dwell Progress Ring when camera detects hand
+      if (gameState.cameraActive && gameState.handDetected) {
+        const hx = gameState.handScreenX;
+        const hy = gameState.handScreenY;
+
+        arCtx.save();
+        // Outer glow
+        arCtx.beginPath();
+        arCtx.arc(hx, hy, 26, 0, Math.PI * 2);
+        arCtx.fillStyle = gameState.isOpenPalm ? 'rgba(250, 204, 21, 0.28)' : 'rgba(139, 92, 246, 0.22)';
+        arCtx.fill();
+
+        // Dwell selection ring
+        if (gameState.dwellProgress > 0) {
+          arCtx.beginPath();
+          arCtx.arc(hx, hy, 32, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * gameState.dwellProgress) / 100);
+          arCtx.strokeStyle = '#10B981';
+          arCtx.lineWidth = 6;
+          arCtx.lineCap = 'round';
+          arCtx.stroke();
+        }
+
+        // Center pointer dot
+        arCtx.beginPath();
+        arCtx.arc(hx, hy, 10, 0, Math.PI * 2);
+        arCtx.fillStyle = gameState.isOpenPalm ? '#F59E0B' : '#8B5CF6';
+        arCtx.fill();
+        arCtx.lineWidth = 3;
+        arCtx.strokeStyle = '#FFFFFF';
+        arCtx.stroke();
+        arCtx.restore();
+      }
+
+      requestAnimationFrame(renderARLoop);
+    }
+
+    // ==================== 14. INITIALIZATION ON WINDOW LOAD ====================
+    window.addEventListener('beforeunload', () => {
+      stopCameraStream();
+    });
+
+    window.onload = function () {
+      resizeARCanvas();
+      populateStartCharacters();
+      runLoadingSequence();
+      renderARLoop();
+    };
+  </script>
+</body>
+</html>
